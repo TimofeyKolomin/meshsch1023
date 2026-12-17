@@ -1,0 +1,2671 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Журнал МЭШ — Электронный журнал и дневник</title>
+  <style>
+    :root {
+      --navy: #1d2d50;
+      --navy-2: #243763;
+      --blue: #0d5ef4;
+      --blue-hover: #0949c4;
+      --blue-soft: #e8f0fe;
+      --bg: #eef2f7;
+      --card: #ffffff;
+      --border: #d8e0ec;
+      --border-strong: #bcc8dc;
+      --text: #182230;
+      --muted: #64748b;
+      --danger: #dc2626;
+      --success: #15803d;
+      --cell-size: 9.3px;
+      --student-font-size: 13.5px;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.35;
+      overflow-x: hidden;
+    }
+
+    button, input, select, textarea { font-family: inherit; }
+    button { cursor: pointer; }
+    .hidden { display: none !important; }
+
+    /* ==================== LOGIN ==================== */
+    .login-screen {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      background: linear-gradient(135deg, #13203b 0%, #1e3768 55%, #0d5ef4 100%);
+    }
+
+    .login-card {
+      width: 100%;
+      max-width: 430px;
+      background: #fff;
+      border-radius: 14px;
+      box-shadow: 0 22px 54px rgba(10, 20, 45, 0.36);
+      padding: 28px;
+      border: 1px solid #e2e8f0;
+    }
+
+    .login-brand { display: flex; align-items: center; gap: 12px; margin-bottom: 18px; }
+    .login-logo { background: var(--blue); color: #fff; font-weight: 800; font-size: 18px; padding: 8px 12px; border-radius: 8px; }
+    .login-title { font-size: 18px; font-weight: 700; margin: 0; }
+    .login-sub { font-size: 12px; color: var(--muted); margin: 2px 0 0; }
+
+    .form-group { margin-bottom: 11px; }
+    .form-label { display: block; font-size: 12px; font-weight: 600; color: #334155; margin-bottom: 4px; }
+    .form-input, .form-select, .form-textarea {
+      width: 100%;
+      padding: 7px 10px;
+      border: 1px solid var(--border-strong);
+      border-radius: 7px;
+      font-size: 12.5px;
+      color: var(--text);
+      background: #fff;
+    }
+    .form-input:focus, .form-select:focus, .form-textarea:focus {
+      outline: none;
+      border-color: var(--blue);
+      box-shadow: 0 0 0 3px rgba(13, 94, 244, 0.14);
+    }
+
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      padding: 7px 13px; border-radius: 7px; border: 1px solid transparent;
+      font-size: 12.5px; font-weight: 600; transition: all 0.14s ease;
+    }
+    .btn-primary { background: var(--blue); color: #fff; }
+    .btn-primary:hover { background: var(--blue-hover); }
+    .btn-outline { background: #fff; color: var(--text); border-color: var(--border-strong); }
+    .btn-outline:hover { background: #f8fafc; }
+    .btn-sm { padding: 5px 10px; font-size: 12px; border-radius: 6px; }
+    .btn-danger { background: #fee2e2; color: #b91c1c; border-color: #fecaca; }
+
+    .login-error {
+      margin-top: 10px; padding: 8px 10px; border-radius: 8px;
+      background: #fef2f2; border: 1px solid #fecaca; color: #b91c1c; font-size: 12px;
+    }
+
+    /* ==================== TOPBAR & SIDEBAR ==================== */
+    .topbar {
+      height: 48px; background: var(--navy); color: #fff;
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 0 12px; position: sticky; top: 0; z-index: 45; gap: 8px;
+    }
+    .topbar-left { display: flex; align-items: center; gap: 8px; min-width: 0; }
+    .brand-badge { background: var(--blue); color: #fff; font-weight: 900; font-size: 13px; padding: 3px 8px; border-radius: 6px; flex-shrink: 0; }
+    .topbar-links { display: flex; align-items: center; gap: 3px; overflow-x: auto; }
+    .top-nav-btn {
+      background: transparent; color: rgba(255, 255, 255, 0.86); border: none;
+      padding: 6px 9px; border-radius: 6px; font-size: 12px; font-weight: 600; white-space: nowrap;
+    }
+    .top-nav-btn:hover, .top-nav-btn.active { background: rgba(255, 255, 255, 0.16); color: #fff; }
+    .topbar-right { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+
+    .user-chip {
+      display: flex; align-items: center; gap: 7px;
+      background: rgba(255, 255, 255, 0.12); padding: 3px 9px 3px 4px;
+      border-radius: 20px; font-size: 12px; cursor: pointer;
+    }
+    .avatar-img {
+      width: 22px; height: 22px; border-radius: 50%; object-fit: cover;
+      background: #dbeafe; display: inline-flex; align-items: center; justify-content: center;
+      font-size: 10px; font-weight: 700; color: var(--navy); flex-shrink: 0;
+    }
+
+    .app-shell { display: flex; min-height: calc(100vh - 48px); }
+    .sidebar {
+      width: 226px; background: var(--navy); color: rgba(255, 255, 255, 0.88);
+      flex-shrink: 0; padding: 10px 8px 24px; display: flex; flex-direction: column; gap: 3px;
+    }
+    .year-select {
+      width: 100%; background: var(--navy-2); color: #fff;
+      border: 1px solid rgba(255, 255, 255, 0.22); border-radius: 7px;
+      padding: 6px 8px; font-size: 12px; font-weight: 600; margin-bottom: 6px;
+    }
+    .side-section-title {
+      font-size: 10px; font-weight: 700; text-transform: uppercase;
+      letter-spacing: 0.6px; color: rgba(255, 255, 255, 0.52); padding: 9px 8px 3px;
+    }
+    .side-btn {
+      width: 100%; text-align: left; background: transparent; color: rgba(255, 255, 255, 0.88);
+      border: none; border-radius: 7px; padding: 7px 10px; font-size: 12px; font-weight: 500;
+      display: flex; align-items: center; justify-content: space-between;
+    }
+    .side-btn:hover { background: rgba(255, 255, 255, 0.1); }
+    .side-btn.active { background: var(--blue); color: #fff; font-weight: 600; }
+
+    .main-content { flex: 1; min-width: 0; padding: 10px 12px; }
+    .card {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 8px; padding: 10px 12px; margin-bottom: 10px;
+    }
+    .card-title {
+      font-size: 14px; font-weight: 700; margin: 0 0 10px;
+      display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px;
+    }
+    .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+
+    .badge {
+      display: inline-block; padding: 2px 8px; border-radius: 999px;
+      font-size: 11px; font-weight: 600; background: var(--blue-soft); color: var(--blue);
+    }
+
+    /* ==================== MESH EXACT JOURNAL HEADER ==================== */
+    .mesh-journal-topbar {
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 12px;
+      margin-bottom: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .mesh-back-title {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 18px;
+      font-weight: 700;
+      color: #111827;
+    }
+
+    .mesh-back-circle {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      border: 1px solid #cbd5e1;
+      background: #fff;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 16px;
+      color: #1d4ed8;
+    }
+
+    .mesh-extended-btn {
+      background: var(--blue);
+      color: #fff;
+      border: none;
+      border-radius: 7px;
+      padding: 7px 14px;
+      font-size: 12.5px;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .mesh-toolbar-strip {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 8px;
+    }
+
+    .mesh-filter-select {
+      min-width: 180px;
+      padding: 6px 10px;
+      border-radius: 6px;
+      border: 1px solid #cbd5e1;
+      background: #fff;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: #1e293b;
+    }
+
+    /* ==================== MESH GRID TABLE ==================== */
+    .journal-scroll {
+      overflow: auto;
+      max-height: 72vh;
+      border: 1px solid #cbd5e1;
+      border-radius: 4px;
+      background: #fff;
+      position: relative;
+    }
+
+    table.journal-table {
+      border-collapse: separate;
+      border-spacing: 0;
+      width: max-content;
+    }
+
+    table.journal-table th,
+    table.journal-table td {
+      border-right: 1px solid #d9e1ec;
+      border-bottom: 1px solid #d9e1ec;
+      padding: 0;
+      text-align: center;
+      vertical-align: middle;
+    }
+
+    /* LARGER STUDENT NAMES AS REQUESTED */
+    table.journal-table th.sticky-col,
+    table.journal-table td.sticky-col {
+      position: sticky;
+      left: 0;
+      z-index: 3;
+      background: #fff;
+      min-width: 268px;
+      max-width: 268px;
+      text-align: left;
+      padding: 4px 8px;
+      border-right: 2px solid #b8c4d8;
+      font-size: var(--student-font-size);
+      line-height: 1.25;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    table.journal-table td.sticky-col {
+      font-weight: 500;
+      color: #111827;
+    }
+
+    table.journal-table thead th {
+      position: sticky;
+      z-index: 4;
+      background: #f8fafc;
+      font-weight: 600;
+    }
+
+    table.journal-table thead th.sticky-col {
+      z-index: 5;
+      background: #f1f5f9;
+      font-size: 12.5px;
+      font-weight: 700;
+    }
+
+    .month-band-th {
+      background: #ffffff !important;
+      color: #475569;
+      font-size: 11px;
+      letter-spacing: 0.6px;
+      text-transform: uppercase;
+      padding: 4px 6px !important;
+      border-bottom: 1px solid #cbd5e1 !important;
+    }
+
+    .topic-band-th {
+      background: #fdecec !important;
+      color: #1e293b;
+      font-size: 11.5px;
+      font-weight: 600;
+      padding: 4px 8px !important;
+      border-bottom: 1px solid #f5c2c2 !important;
+    }
+
+    .topic-pill-dot {
+      display: inline-block;
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #e11d48;
+      margin-right: 6px;
+      vertical-align: middle;
+    }
+
+    table.journal-table tr.guide-row-active td,
+    table.journal-table tr.guide-row-active td.sticky-col {
+      background: #e7f0ff !important;
+      color: #0f3d9e;
+      font-weight: 600;
+    }
+
+    table.journal-table th.guide-col-active,
+    table.journal-table td.guide-col-active {
+      background: #e7f0ff !important;
+    }
+
+    .j-cell {
+      width: calc(var(--cell-size) * 3.1);
+      min-width: 30px;
+      height: 28px;
+      cursor: pointer;
+      position: relative;
+      user-select: none;
+      font-size: var(--cell-size);
+    }
+
+    .j-cell.guide-crosshair {
+      background: #d8e8ff !important;
+      outline: 2px solid #0d5ef4;
+      outline-offset: -2px;
+      box-shadow: inset 0 0 0 1px #0d5ef4;
+    }
+
+    .j-cell.guide-crosshair::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background:
+        linear-gradient(to right, transparent calc(50% - 0.5px), rgba(13, 94, 244, 0.55) calc(50% - 0.5px), rgba(13, 94, 244, 0.55) calc(50% + 0.5px), transparent calc(50% + 0.5px)),
+        linear-gradient(to bottom, transparent calc(50% - 0.5px), rgba(13, 94, 244, 0.55) calc(50% - 0.5px), rgba(13, 94, 244, 0.55) calc(50% + 0.5px), transparent calc(50% + 0.5px));
+    }
+
+    .col-type-subrow {
+      font-size: 9px;
+      color: #334155;
+      background: #f8faff;
+      padding: 1px 3px;
+      font-weight: 600;
+      white-space: nowrap;
+      border-top: 1px solid #e2e8f0;
+      width: 100%;
+    }
+
+    .grade-multi-wrap {
+      display: inline-flex;
+      align-items: baseline;
+      gap: 2px;
+      line-height: 1;
+      position: relative;
+      z-index: 2;
+    }
+
+    .grade-chip {
+      display: inline-flex;
+      align-items: baseline;
+      gap: 1px;
+      font-size: 11.5px;
+      font-weight: 700;
+      line-height: 1;
+      padding: 1px;
+    }
+
+    .grade-sub-cnt {
+      font-size: 8.5px;
+      color: #64748b;
+      font-weight: 600;
+    }
+
+    .grade-dot {
+      color: var(--danger);
+      font-weight: 900;
+      font-size: 11px;
+      cursor: pointer;
+      padding: 0 1px;
+    }
+
+    .house-btn {
+      display: inline-block;
+      font-size: 10px;
+      line-height: 1;
+      padding: 1px 3px;
+      border-radius: 3px;
+      background: #fff7ed;
+      color: #c2410c;
+      border: 1px solid #fed7aa;
+    }
+
+    .house-btn.has-hw {
+      background: #eff6ff;
+      color: #1d4ed8;
+      border-color: #bfdbfe;
+      font-weight: 700;
+    }
+
+    /* ==================== MESH HOVER TOOLTIP ==================== */
+    .grade-hover-tooltip {
+      position: fixed;
+      z-index: 80;
+      pointer-events: none;
+      background: #ffffff;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      box-shadow: 0 10px 26px rgba(15, 23, 42, 0.16);
+      padding: 8px 11px;
+      min-width: 185px;
+      max-width: 270px;
+      font-size: 11.5px;
+      color: var(--text);
+    }
+
+    .tooltip-label-muted {
+      font-size: 10.5px;
+      color: #64748b;
+      margin-bottom: 2px;
+    }
+
+    /* ==================== MESH MODAL (TABS + TOGGLE SWITCHES) ==================== */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.45);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+      z-index: 70;
+    }
+    .modal-card {
+      width: 100%;
+      max-width: 620px;
+      max-height: 92vh;
+      overflow-y: auto;
+      background: #fff;
+      border-radius: 12px;
+      padding: 18px 20px;
+      box-shadow: 0 24px 60px rgba(15, 23, 42, 0.32);
+      border: 1px solid var(--border);
+    }
+    .modal-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 10px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .mesh-modal-tabs {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid #e2e8f0;
+    }
+
+    .mesh-tab-link {
+      background: transparent;
+      border: none;
+      font-size: 13.5px;
+      font-weight: 600;
+      color: #475569;
+      padding: 4px 2px;
+    }
+
+    .mesh-tab-link.active {
+      color: var(--blue);
+      border-bottom: 2px solid var(--blue);
+    }
+
+    .mesh-switch-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 13px;
+      color: #334155;
+      cursor: pointer;
+    }
+
+    .grade-picker-row { display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0; align-items: center; }
+    .grade-opt-btn {
+      min-width: 38px; height: 34px; border-radius: 7px;
+      border: 1px solid var(--border-strong); background: #fff; font-weight: 700; font-size: 13px;
+    }
+    .grade-opt-btn.active { background: var(--blue); color: #fff; border-color: var(--blue); }
+
+    .cell-grades-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .cell-grade-card {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 8px 12px;
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+      background: #fafcff;
+    }
+    .cell-grade-box {
+      width: 32px;
+      height: 32px;
+      border-radius: 6px;
+      border: 1px solid #cbd5e1;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 14px;
+      background: #fff;
+    }
+
+    .hw-three-col {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1.2fr;
+      gap: 10px;
+    }
+    .hw-panel {
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px;
+      background: #f9fbfe;
+    }
+
+    .improvements-list {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(255px, 1fr));
+      gap: 6px;
+      font-size: 12px;
+      max-height: 440px;
+      overflow-y: auto;
+    }
+    .imp-item { padding: 6px 8px; background: #f8fafc; border: 1px solid var(--border); border-radius: 6px; }
+
+    table.data-table { width: 100%; border-collapse: collapse; font-size: 12px; }
+    table.data-table th, table.data-table td { padding: 7px 8px; border-bottom: 1px solid var(--border); text-align: left; }
+    table.data-table th { background: #f8fafc; font-weight: 700; }
+
+    @media (max-width: 820px) {
+      .sidebar { display: none; }
+      .grid-2, .grid-3, .hw-three-col { grid-template-columns: 1fr; }
+      .main-content { padding: 10px; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ==================== LOGIN SCREEN ==================== -->
+  <div id="loginScreen" class="login-screen">
+    <div class="login-card">
+      <div class="login-brand">
+        <div class="login-logo">МЭШ</div>
+        <div>
+          <h1 class="login-title">Единый вход в МЭШ</h1>
+          <p class="login-sub">Журнал МЭШ • Расписание с 01.09.2026 по 26.05.2027</p>
+        </div>
+      </div>
+
+      <form id="loginForm">
+        <div class="form-group">
+          <label class="form-label" for="loginInput">Логин</label>
+          <input id="loginInput" class="form-input" type="text" placeholder="Введите логин" autocomplete="username" required />
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="passwordInput">Пароль</label>
+          <input id="passwordInput" class="form-input" type="password" placeholder="Введите пароль" autocomplete="current-password" required />
+        </div>
+        <button type="submit" class="btn btn-primary" style="width: 100%;">Войти в систему</button>
+        <div id="loginError" class="login-error hidden"></div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== MAIN APP ==================== -->
+  <div id="mainApp" class="hidden">
+    <header class="topbar">
+      <div class="topbar-left">
+        <div class="brand-badge">МЭШ</div>
+        <div class="topbar-links" id="topNavLinks"></div>
+      </div>
+      <div class="topbar-right">
+        <span id="serverSyncBadge" class="badge">Локально</span>
+        <div class="user-chip" onclick="navigateTo('settings')">
+          <span id="topUserAvatar" class="avatar-img">U</span>
+          <span id="topUserName">Пользователь</span>
+        </div>
+        <button class="btn btn-outline btn-sm" onclick="logout()">Выйти</button>
+      </div>
+    </header>
+
+    <div class="app-shell">
+      <aside class="sidebar" id="sidebarNav">
+        <select id="academicYearSelect" class="year-select" onchange="changeAcademicYear(this.value)">
+          <option value="2026-2027">01.09.2026 - 26.05.2027</option>
+          <option value="2025-2026">2025 - 2026 учебный год</option>
+        </select>
+        <div id="sidebarButtons"></div>
+      </aside>
+
+      <main class="main-content" id="mainView"></main>
+    </div>
+  </div>
+
+  <!-- ==================== HOVER GRADE TOOLTIP ==================== -->
+  <div id="gradeHoverTooltip" class="grade-hover-tooltip hidden"></div>
+
+  <!-- ==================== MODAL ==================== -->
+  <div id="modalBackdrop" class="modal-backdrop hidden" onclick="handleBackdropClick(event)">
+    <div id="modalCard" class="modal-card" onclick="event.stopPropagation()">
+      <div class="modal-head">
+        <h3 id="modalTitle" style="margin: 0; font-size: 16px; font-weight: 700;"></h3>
+        <button class="btn btn-outline btn-sm" onclick="closeModal()">✕</button>
+      </div>
+      <div id="modalBody"></div>
+    </div>
+  </div>
+
+  <script>
+    const TOP_35_GRADE_TYPES = [
+      { label: "ДЗ", short: "ДЗ" },
+      { label: "Тест", short: "Тест" },
+      { label: "Контрольная работа", short: "КР" },
+      { label: "Решение задач", short: "РЗ" },
+      { label: "Контрольная", short: "Контр" },
+      { label: "Ответ на уроке", short: "Отв" },
+      { label: "Ведение тетради", short: "Тетр" },
+      { label: "Самостоятельная работа", short: "СР" },
+      { label: "Практическая работа", short: "ПР" },
+      { label: "Лабораторная работа", short: "ЛР" },
+      { label: "Доклад", short: "Докл" },
+      { label: "Конспект", short: "Консп" },
+      { label: "Диктант", short: "Дикт" },
+      { label: "Изложение", short: "Изл" },
+      { label: "Сочинение", short: "Соч" },
+      { label: "Проект", short: "Проект" },
+      { label: "Презентация", short: "През" },
+      { label: "Работа в паре", short: "Пар" },
+      { label: "Работа в группе", short: "Груп" },
+      { label: "Устный опрос", short: "Опрос" },
+      { label: "Словарный диктант", short: "СлД" },
+      { label: "Математический диктант", short: "МД" },
+      { label: "Зачёт", short: "Зач" },
+      { label: "Текущая диагностика", short: "ТД" },
+      { label: "МЦКО / Диагностика", short: "Диаг" },
+      { label: "Работа с картой", short: "Карта" },
+      { label: "Работа с текстом", short: "Текст" },
+      { label: "Анализ источника", short: "Анал" },
+      { label: "Реферат", short: "Реф" },
+      { label: "Эссе", short: "Эссе" },
+      { label: "Собеседование", short: "Собес" },
+      { label: "Защита работы", short: "Защ" },
+      { label: "Олимпиада / Конкурс", short: "Олимп" },
+      { label: "Активность на уроке", short: "Акт" },
+      { label: "Итоговая работа", short: "Итог" }
+    ];
+
+    function getGradeTypeShort(label) {
+      const found = TOP_35_GRADE_TYPES.find(t => t.label === label || t.short === label);
+      if (found) return found.short;
+      return (label || "ДЗ").slice(0, 5);
+    }
+
+    const TOP_100_IMPROVEMENTS = [
+      "Единый вход по логину и паролю с проверкой ролей (учитель / ученик)",
+      "Серверное хранилище db.json через Node.js + Express и резервная синхронизация",
+      "30 учеников в каждом классе с уникальными учётными записями",
+      "Компактные клетки журнала с базовым размером 9.3px как в Журнале МЭШ",
+      "Увеличенный размер шрифта имён учеников в журнале для удобства чтения",
+      "Направляющие по фамилии и столбцу с синим крестиком в ячейке пересечения",
+      "Всплывающее окно с комментарием к оценке при наведении курсора",
+      "Окно выставления оценки в стиле МЭШ (Отметки ученика / Комментарии к уроку / Не был)",
+      "Топ-35 типов отметок (ДЗ, Тест, КР, Решение задач, Ведение тетради и др.)",
+      "Отображение типа столбика (ДЗ, Тест, КР, Докл, Консп и др.) под датой в заголовке",
+      "Окно урока и домашнего задания (Планируемые результаты, Материалы, Домашнее задание)",
+      "Кликабельная точка (•) с выбором даты, до какого числа можно исправить оценку",
+      "Мгновенное отображение оценок, точек, сроков исправления и комментариев в дневнике ученика",
+      "Кликабельные оценки в журнале и дневнике с просмотром всех оценок в ячейке и редактированием",
+      "Кликабельные «домики» уроков в журнале для создания и редактирования ДЗ",
+      "Создание нового столбца строго рядом с указанной датой и выбором типа отметки",
+      "Ручное изменение темы урока в любой момент прямо из журнала и карточки урока",
+      "Создание новых классов из интерфейса учителя",
+      "Ручное добавление новых учеников в любой класс из интерфейса учителя",
+      "Создание новых учителей и добавление новых предметов",
+      "Поурочное расписание с 1 сентября 2026 до 26 мая 2027 для каждого предмета и урока",
+      "Фильтр расписания по классу, предмету, месяцу и диапазону дат (01.09.2026–26.05.2027)",
+      "Мобильный интерфейс журнала с быстрым переключением по ученикам",
+      "Настройки профиля: смена имени, логина и аватарки (файл или URL)",
+      "Автоматический расчёт среднего балла по каждому ученику в журнале",
+      "Поддержка отметок отсутствия («Н», «Б», «У») и переключателя «Не был»",
+      "Очистка всех оценок в один клик",
+      "Фильтрация журналов по классу, предмету и учебному году",
+      "Отображение дедлайна исправления оценки с точкой в дневнике ученика",
+      "Возможность добавить несколько оценок в одну ячейку (+ Ещё отметка)",
+      "Переход из карточки урока в журнал и обратно",
+      "Подсветка активной строки и столбца при наведении и клике",
+      "Закрытие модальных окон по клавише Escape",
+      "Контроль уникальности логинов при создании пользователей",
+      "Отметка выполнения ДЗ учеником в дневнике",
+      "Карточка урока с отображением учителя, который ведёт урок",
+      "Поддержка нескольких учебных годов",
+      "Адаптивная навигация для смартфонов и планшетов",
+      "Цветовая индикация оценок",
+      "Удаление отдельных оценок или записей расписания",
+      "Индикатор статуса сохранения (сервер / локальное хранилище)",
+      "Отображение количества учеников в каждом классе",
+      "Разделение интерфейса на рабочее пространство учителя и дневник ученика",
+      "Отсутствие захардкоженных демо-оценок при старте",
+      "Строгая аутентификация без кнопок авто-входа",
+      "Русскоязычный интерфейс и подсказки",
+      "Фиксированная колонка ФИО при горизонтальной прокрутке журнала",
+      "Фиксированная шапка таблицы журнала при вертикальной прокрутке",
+      "Выбор даты проверки / сдачи домашнего задания",
+      "Список планируемых результатов и дидактических единиц к уроку",
+      "Добавление материалов к уроку",
+      "Кнопка «+ Создать домашнее задание» в окне урока",
+      "Быстрая смена размера клетки журнала",
+      "Синхронизация изменений между журналом и дневником",
+      "Проверка логинов при редактировании профиля",
+      "Предпросмотр аватарки в настройках",
+      "Сброс аватарки на инициалы",
+      "Поурочная сетка занятий на весь учебный год (01.09.2026–26.05.2027)",
+      "Отображение номера кабинета в карточке урока",
+      "Редактирование темы урока в журнале и в карточке урока",
+      "Сохранение выбранного класса и предмета между переключениями",
+      "Корректное отображение «—» при отсутствии оценок",
+      "Выбор позиции нового столбца рядом с датой",
+      "Автоматический пересчёт среднего балла",
+      "Поддержка оценок 5, 4, 3, 2 и отметок Н, Б, У",
+      "Отображение комментария учителя в тултипе и модальном окне",
+      "Карточка урока в расписании ученика и учителя",
+      "Понятные сообщения об ошибках входа",
+      "Готовый комплект файлов сервера (index.html, index.js, package.json)",
+      "Визуальное соответствие стилю Журнала МЭШ",
+      "Хранение базы данных в JSON-формате",
+      "Поддержка кириллицы в логинах, темах и комментариях",
+      "Быстрый отклик интерфейса при сохранении",
+      "Отображение текущего пользователя в шапке",
+      "Переход в настройки по клику на профиль",
+      "Загрузка аватарки с компьютера",
+      "Вставка ссылки на аватарку по URL",
+      "Отображение роли пользователя",
+      "Удобная навигация по разделам",
+      "Поддержка множества классов и учеников",
+      "Чёткое разделение прав учителя и ученика",
+      "Удобный мобильный режим журнала",
+      "Настраиваемый размер клетки (от 8px)",
+      "Отображение срока исправления в формате даты",
+      "Надёжная работа без внешних зависимостей на фронтенде",
+      "Чистый код без лишних демо-данных",
+      "Поддержка редактирования уже выставленных оценок",
+      "Отображение формы контроля при наведении на оценку",
+      "Отображение комментария при наведении на оценку",
+      "Подсветка синим по строке ученика",
+      "Подсветка синим по столбцу даты/урока",
+      "Синий крестик в клетке пересечения направляющих",
+      "Переключатель «Точка» в окне оценки",
+      "Окно выбора даты, до какого числа можно исправить",
+      "Отображение в дневнике ученика всех изменений",
+      "Создание нового столбика рядом с указанной датой",
+      "Ручное изменение темы урока",
+      "Компактные клетки 9.3px",
+      "Шапка журнала в стиле МЭШ с кнопкой возврата и «Расширенный режим»",
+      "Розовая плашка текущей тематической рамки над датами в стиле Журнала МЭШ"
+    ];
+
+    const FIRST_NAMES_M = ["Александр", "Максим", "Артём", "Дмитрий", "Иван", "Кирилл", "Михаил", "Матвей", "Роман", "Даниил", "Егор", "Тимофей", "Лев", "Марк", "Глеб", "Захар", "Никита", "Алексей", "Андрей", "Сергей", "Павел", "Владислав", "Илья", "Денис", "Фёдор", "Вадим", "Степан", "Богдан", "Ярослав", "Арсений"];
+    const FIRST_NAMES_F = ["Анна", "Мария", "София", "Виктория", "Полина", "Дарья", "Екатерина", "Варвара", "Ксения", "Милана", "Ева", "Вероника", "Арина", "Алиса", "Валерия", "Кристина", "Диана", "Ульяна", "Маргарита", "Элина", "Таисия", "Олеся", "Яна", "Алёна", "Злата", "Надежда", "Светлана", "Ирина", "Елена", "Ольга"];
+    const LAST_NAMES = ["Смирнов", "Иванов", "Кузнецов", "Попов", "Соколов", "Лебедев", "Козлов", "Новиков", "Морозов", "Петров", "Волков", "Соловьёв", "Васильев", "Зайцев", "Павлов", "Семёнов", "Голубев", "Виноградов", "Богданов", "Воробьёв", "Фёдоров", "Михайлов", "Беляев", "Тарасов", "Белов", "Комаров", "Орлов", "Киселёв", "Макаров", "Андреев"];
+    const PATRONYMICS_M = ["Александрович", "Сергеевич", "Дмитриевич", "Андреевич", "Алексеевич", "Игоревич", "Олегович", "Павлович", "Михайлович", "Николаевич"];
+    const PATRONYMICS_F = ["Александровна", "Сергеевна", "Дмитриевна", "Андреевна", "Алексеевна", "Игоревна", "Олеговна", "Павловна", "Михайловна", "Николаевна"];
+
+    const LESSON_SLOTS = [
+      { lessonNumber: 1, timeRange: "08:30 - 09:15" },
+      { lessonNumber: 2, timeRange: "09:25 - 10:10" },
+      { lessonNumber: 3, timeRange: "10:25 - 11:10" },
+      { lessonNumber: 4, timeRange: "11:25 - 12:10" }
+    ];
+
+    const TOPIC_TEMPLATES = {
+      "subj-bio": [
+        "Организмы — тела живой природы",
+        "Клеточное строение организмов. Микроскоп",
+        "Ткани растений и животных. Органы и системы органов",
+        "Питание и дыхание живых организмов",
+        "Транспорт веществ и выделение у организмов",
+        "Размножение и развитие организмов",
+        "Экологические факторы и природные сообщества",
+        "Обобщение и систематизация знаний по курсу"
+      ],
+      "subj-hist": [
+        "Введение в историю. Историческое время и карта",
+        "Древний мир и начало Средневековья",
+        "Эпоха Великих географических открытий",
+        "Государство и общество в Новое время",
+        "Культура, наука и быт эпохи",
+        "Реформы и социально-экономическое развитие",
+        "Международные отношения и ключевые события",
+        "Итоговое повторение и обобщение материала"
+      ],
+      "subj-math": [
+        "Натуральные числа и шкалы. Координатный луч",
+        "Обыкновенные дроби и их сравнение",
+        "Сложение и вычитание дробей с разными знаменателями",
+        "Умножение и деление обыкновенных дробей",
+        "Десятичные дроби и действия с ними",
+        "Проценты, отношения и пропорции",
+        "Уравнения и текстовые задачи",
+        "Итоговое повторение курса математики"
+      ]
+    };
+
+    function getTopicsForSubject(subjectId, subjectName) {
+      if (TOPIC_TEMPLATES[subjectId]) return TOPIC_TEMPLATES[subjectId];
+      const base = subjectName || "Предмет";
+      return [
+        `${base}: введение и основные понятия`,
+        `${base}: теоретические основы и определения`,
+        `${base}: практическое применение знаний`,
+        `${base}: разбор типовых заданий`,
+        `${base}: углублённое изучение темы`,
+        `${base}: контрольная и проверочная работа`,
+        `${base}: анализ результатов и закрепление`,
+        `${base}: итоговое обобщение материала`
+      ];
+    }
+
+    function generateYearScheduleForSubject(className, subjectId, subjectName, teacherId, roomDefault) {
+      const startDate = new Date("2026-09-01T12:00:00");
+      const endDate = new Date("2027-05-26T12:00:00");
+      const dayNames = ["Вс", "Пн", "Вт", "Ср", "Чт", "Пт", "Сб"];
+      const topics = getTopicsForSubject(subjectId, subjectName);
+
+      let hash = 0;
+      for (let i = 0; i < subjectId.length; i++) hash = (hash * 31 + subjectId.charCodeAt(i)) % 997;
+      const dayA = (hash % 5) + 1;
+      const dayB = ((hash + 2) % 5) + 1;
+      const activeDays = new Set([dayA, dayB]);
+      const slot = LESSON_SLOTS[hash % LESSON_SLOTS.length];
+
+      const list = [];
+      let idx = 0;
+      for (let d = new Date(startDate); d <= endDate; d.setDate(d.getDate() + 1)) {
+        const dow = d.getDay();
+        if (!activeDays.has(dow)) continue;
+        const isoDate = d.toISOString().slice(0, 10);
+        const topic = topics[idx % topics.length];
+        list.push({
+          id: `sch-${className}-${subjectId}-${isoDate}-${slot.lessonNumber}`,
+          date: isoDate,
+          dayOfWeek: dayNames[dow],
+          lessonNumber: slot.lessonNumber,
+          timeRange: slot.timeRange,
+          className,
+          subjectId,
+          teacherId,
+          room: roomDefault || "каб. 204",
+          topic
+        });
+        idx++;
+      }
+      return list;
+    }
+
+    function buildInitialDb() {
+      const classes = ["5-Б", "6-В", "7-А"];
+      const teachers = [
+        { id: "t-1", role: "teacher", fullName: "Смирнова Елена Викторовна", login: "smirnova.ev", password: "password1", subjectId: "subj-bio", homeroomClass: "6-В", avatar: "" },
+        { id: "t-2", role: "teacher", fullName: "Козлов Андрей Сергеевич", login: "kozlov.as", password: "password2", subjectId: "subj-hist", homeroomClass: "7-А", avatar: "" },
+        { id: "t-3", role: "teacher", fullName: "Волкова Наталья Игоревна", login: "volkova.ni", password: "password3", subjectId: "subj-math", homeroomClass: "5-Б", avatar: "" }
+      ];
+
+      const subjects = [
+        { id: "subj-bio", name: "Биология", teacherId: "t-1", room: "каб. 204", classes: ["5-Б", "6-В", "7-А"] },
+        { id: "subj-hist", name: "История", teacherId: "t-2", room: "каб. 112", classes: ["5-Б", "6-В", "7-А"] },
+        { id: "subj-math", name: "Математика", teacherId: "t-3", room: "каб. 305", classes: ["5-Б", "6-В", "7-А"] }
+      ];
+
+      const students = [];
+      classes.forEach((cls, cIdx) => {
+        const prefix = cIdx === 0 ? "c5b" : cIdx === 1 ? "c6v" : "c7a";
+        for (let i = 1; i <= 30; i++) {
+          const isFemale = i % 2 === 0;
+          const lastBase = LAST_NAMES[(i * 3 + cIdx * 7) % LAST_NAMES.length];
+          const lastName = isFemale ? (lastBase.endsWith("в") ? lastBase + "а" : lastBase) : lastBase;
+          const firstName = isFemale ? FIRST_NAMES_F[(i + cIdx * 5) % FIRST_NAMES_F.length] : FIRST_NAMES_M[(i + cIdx * 5) % FIRST_NAMES_M.length];
+          const patronymic = isFemale ? PATRONYMICS_F[i % PATRONYMICS_F.length] : PATRONYMICS_M[i % PATRONYMICS_M.length];
+          students.push({
+            id: `st-${prefix}-${i}`,
+            role: "student",
+            className: cls,
+            fullName: `${lastName} ${firstName} ${patronymic}`,
+            login: `${prefix}.u${String(i).padStart(2, "0")}`,
+            password: `pass${prefix}${i}`,
+            avatar: ""
+          });
+        }
+      });
+
+      const schedule = [];
+      classes.forEach(cls => {
+        subjects.forEach(subj => {
+          const rows = generateYearScheduleForSubject(cls, subj.id, subj.name, subj.teacherId, subj.room);
+          schedule.push(...rows);
+        });
+      });
+
+      const lessons = [
+        { id: "les-1", className: "6-В", subjectId: "subj-bio", teacherId: "t-1", date: "2026-12-14", columnType: "ДЗ", lessonNumber: 1, timeRange: "08:30 - 09:15", room: "каб. 204", topic: "Организмы — тела живой природы", results: ["Организмы и окружающая среда"], materials: [], homework: "", homeworkDue: "", completedBy: [] },
+        { id: "les-2", className: "6-В", subjectId: "subj-bio", teacherId: "t-1", date: "2026-12-16", columnType: "Тест", lessonNumber: 2, timeRange: "09:25 - 10:10", room: "каб. 204", topic: "Организмы — тела живой природы", results: ["Клеточное строение организмов"], materials: [], homework: "", homeworkDue: "", completedBy: [] },
+        { id: "les-3", className: "7-А", subjectId: "subj-hist", teacherId: "t-2", date: "2026-12-15", columnType: "Контрольная работа", lessonNumber: 1, timeRange: "08:30 - 09:15", room: "каб. 112", topic: "Эпоха Великих географических открытий", results: ["Великие географические открытия"], materials: [], homework: "", homeworkDue: "", completedBy: [] },
+        { id: "les-4", className: "5-Б", subjectId: "subj-math", teacherId: "t-3", date: "2026-12-17", columnType: "Решение задач", lessonNumber: 1, timeRange: "10:20 - 11:05", room: "каб. 305", topic: "Обыкновенные дроби и их сравнение", results: ["Обыкновенные дроби"], materials: [], homework: "", homeworkDue: "", completedBy: [] }
+      ];
+
+      return { academicYear: "2026-2027", classes, teachers, students, subjects, lessons, schedule, grades: {} };
+    }
+
+    const STORAGE_KEY = "MESH_DB_STATE_V8";
+    let db = buildInitialDb();
+    let currentUser = null;
+    let activeRoute = "desktop";
+    let selectedClass = "6-В";
+    let selectedSubjectId = "subj-bio";
+    let scheduleSubjectFilter = "ALL";
+    let scheduleMonthFilter = "2026-12";
+    let studentSearchQuery = "";
+    let extendedMode = false;
+    let mobileStudentIndex = 0;
+    let cellFontPx = 9.3;
+    let studentNameFontPx = 13.5;
+
+    let activeGuideStudentId = null;
+    let activeGuideLessonId = null;
+
+    async function loadInitialState() {
+      let loadedFromServer = false;
+      try {
+        const res = await fetch("/api/state", { cache: "no-store" });
+        if (res.ok) {
+          const data = await res.json();
+          if (data && data.ok && data.state && Array.isArray(data.state.teachers)) {
+            db = data.state;
+            loadedFromServer = true;
+            setSyncBadge("Сервер подключён (db.json)", true);
+          }
+        }
+      } catch (_) {}
+
+      if (!loadedFromServer) {
+        const localRaw = localStorage.getItem(STORAGE_KEY);
+        if (localRaw) {
+          try {
+            const parsed = JSON.parse(localRaw);
+            if (parsed && Array.isArray(parsed.teachers)) db = parsed;
+          } catch (_) {}
+        }
+        setSyncBadge("Локальное хранилище", false);
+      }
+
+      if (!Array.isArray(db.classes) || !db.classes.length) db.classes = ["5-Б", "6-В", "7-А"];
+      if (!db.classes.includes(selectedClass)) selectedClass = db.classes[0];
+      if (!db.subjects.some(s => s.id === selectedSubjectId) && db.subjects.length > 0) selectedSubjectId = db.subjects[0].id;
+    }
+
+    async function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(db));
+      try {
+        const res = await fetch("/api/state", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ state: db })
+        });
+        if (res.ok) setSyncBadge("Сохранено на сервере", true);
+      } catch (_) {
+        setSyncBadge("Сохранено локально", false);
+      }
+      renderCurrentRoute();
+    }
+
+    function setSyncBadge(text, isServer) {
+      const el = document.getElementById("serverSyncBadge");
+      if (!el) return;
+      el.textContent = text;
+      el.style.background = isServer ? "#dcfce7" : "#eef4ff";
+      el.style.color = isServer ? "#15803d" : "#0d5ef4";
+    }
+
+    // ==================== AUTH ====================
+    document.getElementById("loginForm").addEventListener("submit", function (e) {
+      e.preventDefault();
+      const loginVal = document.getElementById("loginInput").value.trim();
+      const passVal = document.getElementById("passwordInput").value;
+      const errEl = document.getElementById("loginError");
+
+      const foundTeacher = db.teachers.find(t => t.login === loginVal && t.password === passVal);
+      const foundStudent = db.students.find(s => s.login === loginVal && s.password === passVal);
+      const user = foundTeacher || foundStudent;
+
+      if (!user) {
+        errEl.textContent = "Неверный логин или пароль.";
+        errEl.classList.remove("hidden");
+        return;
+      }
+
+      errEl.classList.add("hidden");
+      currentUser = user;
+      selectedClass = user.role === "student" ? user.className : (db.classes[0] || "6-В");
+      activeRoute = user.role === "student" ? "diary" : "journal";
+
+      document.getElementById("loginScreen").classList.add("hidden");
+      document.getElementById("mainApp").classList.remove("hidden");
+      updateTopUser();
+      buildNavigation();
+      renderCurrentRoute();
+    });
+
+    function logout() {
+      currentUser = null;
+      hideGradeTooltip();
+      document.getElementById("loginInput").value = "";
+      document.getElementById("passwordInput").value = "";
+      document.getElementById("mainApp").classList.add("hidden");
+      document.getElementById("loginScreen").classList.remove("hidden");
+    }
+
+    function changeAcademicYear(year) {
+      db.academicYear = year;
+      saveState();
+    }
+
+    function getInitials(name) {
+      return (name || "U").split(" ").filter(Boolean).slice(0, 2).map(w => w[0].toUpperCase()).join("");
+    }
+
+    function updateTopUser() {
+      if (!currentUser) return;
+      document.getElementById("topUserName").textContent = currentUser.fullName;
+      const avatarEl = document.getElementById("topUserAvatar");
+      if (currentUser.avatar) {
+        avatarEl.innerHTML = `<img src="${escapeAttr(currentUser.avatar)}" alt="" style="width:22px;height:22px;border-radius:50%;object-fit:cover;">`;
+      } else {
+        avatarEl.textContent = getInitials(currentUser.fullName);
+      }
+    }
+
+    // ==================== NAVIGATION ====================
+    function buildNavigation() {
+      const topLinks = document.getElementById("topNavLinks");
+      const sideBtns = document.getElementById("sidebarButtons");
+
+      const items = currentUser.role === "teacher"
+        ? [
+            { id: "journal", label: "Журнал МЭШ", sec: "УЧЕБНЫЙ ПРОЦЕСС" },
+            { id: "desktop", label: "Рабочий стол", sec: "МОИ ИНСТРУМЕНТЫ" },
+            { id: "schedule", label: "Расписание (01.09.26–26.05.27)", sec: "МОИ ИНСТРУМЕНТЫ" },
+            { id: "manage", label: "Классы, ученики и предметы", sec: "УПРАВЛЕНИЕ" },
+            { id: "improvements", label: "Топ-100 улучшений", sec: "СИСТЕМА" },
+            { id: "settings", label: "Настройки", sec: "СИСТЕМА" }
+          ]
+        : [
+            { id: "diary", label: "Дневник", sec: "МОЙ ДНЕВНИК" },
+            { id: "schedule", label: "Расписание (01.09.26–26.05.27)", sec: "МОЙ ДНЕВНИК" },
+            { id: "improvements", label: "Топ-100 улучшений", sec: "СИСТЕМА" },
+            { id: "settings", label: "Настройки", sec: "СИСТЕМА" }
+          ];
+
+      topLinks.innerHTML = items.map(it =>
+        `<button class="top-nav-btn ${activeRoute === it.id ? "active" : ""}" onclick="navigateTo('${it.id}')">${it.label}</button>`
+      ).join("");
+
+      let lastSec = "";
+      let html = "";
+      items.forEach(it => {
+        if (it.sec !== lastSec) {
+          lastSec = it.sec;
+          html += `<div class="side-section-title">${it.sec}</div>`;
+        }
+        html += `<button class="side-btn ${activeRoute === it.id ? "active" : ""}" onclick="navigateTo('${it.id}')"><span>${it.label}</span><span>›</span></button>`;
+      });
+      sideBtns.innerHTML = html;
+    }
+
+    function navigateTo(route) {
+      hideGradeTooltip();
+      activeRoute = route;
+      buildNavigation();
+      renderCurrentRoute();
+    }
+
+    function renderCurrentRoute() {
+      if (!currentUser) return;
+      updateTopUser();
+      const view = document.getElementById("mainView");
+      if (activeRoute === "desktop") return currentUser.role === "student" ? navigateTo("diary") : renderDesktop(view);
+      if (activeRoute === "journal") return currentUser.role === "student" ? navigateTo("diary") : renderJournal(view);
+      if (activeRoute === "diary") return renderDiary(view);
+      if (activeRoute === "schedule") return renderSchedule(view);
+      if (activeRoute === "manage") return currentUser.role === "student" ? navigateTo("diary") : renderManage(view);
+      if (activeRoute === "improvements") return renderImprovements(view);
+      if (activeRoute === "settings") return renderSettings(view);
+    }
+
+    // ==================== HELPERS ====================
+    function escapeHtml(str) {
+      return String(str || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+    }
+    function escapeAttr(str) {
+      return String(str || "").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+    }
+    function getSubjectName(subjectId) {
+      const s = db.subjects.find(x => x.id === subjectId);
+      return s ? s.name : "Предмет";
+    }
+    function getTeacherName(teacherId) {
+      const t = db.teachers.find(x => x.id === teacherId);
+      return t ? t.fullName : "Учитель не назначен";
+    }
+    function getCellGrades(lessonId, studentId) {
+      const list = db.grades[`${lessonId}__${studentId}`];
+      return Array.isArray(list) ? list : [];
+    }
+    function computeAverageForStudent(studentId, subjectId = null) {
+      const targetLessons = db.lessons.filter(l => (!subjectId || l.subjectId === subjectId));
+      const nums = [];
+      targetLessons.forEach(l => {
+        getCellGrades(l.id, studentId).forEach(g => {
+          const n = Number(g.value);
+          if ([2, 3, 4, 5].includes(n)) nums.push(n);
+        });
+      });
+      if (!nums.length) return "—";
+      return (nums.reduce((a, b) => a + b, 0) / nums.length).toFixed(2);
+    }
+    function gradeColor(val) {
+      if (String(val) === "5") return "#15803d";
+      if (String(val) === "4") return "#1d4ed8";
+      if (String(val) === "3") return "#b45309";
+      if (String(val) === "2") return "#b91c1c";
+      return "#334155";
+    }
+    function isLoginTaken(login) {
+      return db.teachers.some(t => t.login === login) || db.students.some(s => s.login === login);
+    }
+    function getMonthRuUpper(isoDate) {
+      const map = {
+        "01": "ЯНВАРЬ", "02": "ФЕВРАЛЬ", "03": "МАРТ", "04": "АПРЕЛЬ",
+        "05": "МАЙ", "06": "ИЮНЬ", "07": "ИЮЛЬ", "08": "АВГУСТ",
+        "09": "СЕНТЯБРЬ", "10": "ОКТЯБРЬ", "11": "НОЯБРЬ", "12": "ДЕКАБРЬ"
+      };
+      const m = (isoDate || "").slice(5, 7);
+      return map[m] || "ДЕКАБРЬ";
+    }
+
+    // ==================== CREATE CLASS & ADD STUDENT MANUALLY ====================
+    function ensureScheduleForClass(clsName) {
+      db.subjects.forEach(subj => {
+        const exists = db.schedule.some(s => s.className === clsName && s.subjectId === subj.id);
+        if (!exists) {
+          const rows = generateYearScheduleForSubject(clsName, subj.id, subj.name, subj.teacherId, subj.room || "каб. 204");
+          db.schedule.push(...rows);
+        }
+      });
+    }
+
+    function openCreateClassModal() {
+      openModal("Создать новый класс", `
+        <form id="createClassModalForm">
+          <div class="form-group">
+            <label class="form-label">Название класса (например, 8-А, 6-Г, 9-Б)</label>
+            <input type="text" id="modalNewClassName" class="form-input" placeholder="Например: 8-А" required />
+          </div>
+          <div class="form-group">
+            <label class="form-label">Добавить первого ученика сразу (необязательно)</label>
+            <input type="text" id="modalFirstStudentName" class="form-input" placeholder="ФИО ученика" />
+          </div>
+          <div class="grid-2">
+            <div class="form-group">
+              <label class="form-label">Логин ученика</label>
+              <input type="text" id="modalFirstStudentLogin" class="form-input" placeholder="ivanov.ia" />
+            </div>
+            <div class="form-group">
+              <label class="form-label">Пароль ученика</label>
+              <input type="text" id="modalFirstStudentPass" class="form-input" placeholder="pass123" />
+            </div>
+          </div>
+          <button type="submit" class="btn btn-primary" style="width:100%;">Создать класс и расписание (01.09.2026–26.05.2027)</button>
+        </form>
+      `);
+
+      document.getElementById("createClassModalForm").addEventListener("submit", function (e) {
+        e.preventDefault();
+        const clsName = document.getElementById("modalNewClassName").value.trim();
+        if (!clsName) return;
+
+        if (!db.classes.includes(clsName)) {
+          db.classes.push(clsName);
+        }
+        ensureScheduleForClass(clsName);
+
+        const stName = document.getElementById("modalFirstStudentName").value.trim();
+        const stLogin = document.getElementById("modalFirstStudentLogin").value.trim();
+        const stPass = document.getElementById("modalFirstStudentPass").value;
+
+        if (stName) {
+          const finalLogin = stLogin || ("u." + Date.now().toString().slice(-5));
+          if (isLoginTaken(finalLogin)) {
+            return alert("Такой логин ученика уже занят.");
+          }
+          db.students.push({
+            id: "st-" + Date.now() + "-" + Math.floor(Math.random() * 1000),
+            role: "student",
+            className: clsName,
+            fullName: stName,
+            login: finalLogin,
+            password: stPass || "123456",
+            avatar: ""
+          });
+        }
+
+        selectedClass = clsName;
+        closeModal();
+        saveState();
+      });
+    }
+
+    function openAddStudentModal(presetClass = null) {
+      const targetCls = presetClass || selectedClass || db.classes[0] || "6-В";
+      openModal(`Добавить ученика в класс ${escapeHtml(targetCls)}`, `
+        <form id="addStudentModalForm">
+          <div class="form-group">
+            <label class="form-label">Класс</label>
+            <select id="modalStudentClassSelect" class="form-select">
+              ${db.classes.map(c => `<option value="${escapeAttr(c)}" ${c === targetCls ? "selected" : ""}>${escapeHtml(c)}</option>`).join("")}
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">ФИО ученика</label>
+            <input type="text" id="modalStudentFullName" class="form-input" placeholder="Иванов Иван Иванович" required />
+          </div>
+          <div class="grid-2">
+            <div class="form-group">
+              <label class="form-label">Логин для входа</label>
+              <input type="text" id="modalStudentLoginInput" class="form-input" placeholder="ivanov.ii" required />
+            </div>
+            <div class="form-group">
+              <label class="form-label">Пароль для входа</label>
+              <input type="text" id="modalStudentPassInput" class="form-input" placeholder="pass2026" required />
+            </div>
+          </div>
+          <button type="submit" class="btn btn-primary" style="width:100%;">Добавить ученика в класс</button>
+        </form>
+      `);
+
+      document.getElementById("addStudentModalForm").addEventListener("submit", function (e) {
+        e.preventDefault();
+        const clsVal = document.getElementById("modalStudentClassSelect").value;
+        const nameVal = document.getElementById("modalStudentFullName").value.trim();
+        const loginVal = document.getElementById("modalStudentLoginInput").value.trim();
+        const passVal = document.getElementById("modalStudentPassInput").value;
+
+        if (isLoginTaken(loginVal)) {
+          return alert("Этот логин уже используется.");
+        }
+
+        db.students.push({
+          id: "st-" + Date.now() + "-" + Math.floor(Math.random() * 1000),
+          role: "student",
+          className: clsVal,
+          fullName: nameVal,
+          login: loginVal,
+          password: passVal,
+          avatar: ""
+        });
+
+        selectedClass = clsVal;
+        closeModal();
+        saveState();
+      });
+    }
+
+    // ==================== HOVER TOOLTIP FOR GRADES ====================
+    function showGradeTooltip(event, lessonId, studentId, gradeIdx) {
+      const g = getCellGrades(lessonId, studentId)[gradeIdx];
+      if (!g) return;
+      const tip = document.getElementById("gradeHoverTooltip");
+      tip.innerHTML = `
+        <div class="tooltip-label-muted">комментарий к оценке</div>
+        <div style="font-size:12px;font-weight:500;color:#1e293b;margin-bottom:4px;">
+          ${escapeHtml(g.comment || "Комментарий отсутствует")}
+        </div>
+        <div style="font-size:10.5px;color:#64748b;">
+          Оценка: <strong style="color:${gradeColor(g.value)};">${escapeHtml(g.value)}${g.hasDot ? " •" : ""}</strong> • ${escapeHtml(g.controlType || "ДЗ")}
+        </div>
+        ${g.hasDot ? `<div style="margin-top:3px;font-size:10.5px;color:#b91c1c;font-weight:600;">Исправить до: ${escapeHtml(g.fixUntil || "не задано")}</div>` : ""}
+      `;
+      tip.classList.remove("hidden");
+      positionGradeTooltip(event);
+    }
+
+    function positionGradeTooltip(event) {
+      const tip = document.getElementById("gradeHoverTooltip");
+      if (tip.classList.contains("hidden")) return;
+      const pad = 12;
+      let x = event.clientX + pad;
+      let y = event.clientY + pad;
+      const rect = tip.getBoundingClientRect();
+      if (x + rect.width > window.innerWidth - 8) x = Math.max(8, event.clientX - rect.width - pad);
+      if (y + rect.height > window.innerHeight - 8) y = Math.max(8, event.clientY - rect.height - pad);
+      tip.style.left = x + "px";
+      tip.style.top = y + "px";
+    }
+
+    function hideGradeTooltip() {
+      const tip = document.getElementById("gradeHoverTooltip");
+      if (tip) tip.classList.add("hidden");
+    }
+
+    // ==================== DESKTOP ====================
+    function renderDesktop(container) {
+      const pills = db.classes.map(cls => {
+        const count = db.students.filter(s => s.className === cls).length;
+        return `<button class="btn ${selectedClass === cls ? "btn-primary" : "btn-outline"} btn-sm" onclick="selectedClass='${escapeAttr(cls)}'; navigateTo('journal');">${escapeHtml(cls)} (${count} уч.)</button>`;
+      }).join("");
+
+      container.innerHTML = `
+        <div class="card">
+          <div class="card-title">
+            <span>Рабочий стол • ${escapeHtml(currentUser.fullName)}</span>
+            <div style="display:flex;gap:6px;flex-wrap:wrap;">
+              <button class="btn btn-primary btn-sm" onclick="openCreateClassModal()">+ Создать класс</button>
+              <button class="btn btn-outline btn-sm" onclick="openAddStudentModal()">+ Добавить ученика</button>
+            </div>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">${pills}</div>
+        </div>
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-title"><span>Быстрый переход в журнал</span></div>
+            <div class="form-group">
+              <label class="form-label">Класс</label>
+              <select class="form-select" onchange="selectedClass=this.value; renderCurrentRoute();">
+                ${db.classes.map(c => `<option value="${escapeAttr(c)}" ${c === selectedClass ? "selected" : ""}>${escapeHtml(c)}</option>`).join("")}
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Предмет</label>
+              <select class="form-select" onchange="selectedSubjectId=this.value; renderCurrentRoute();">
+                ${db.subjects.map(s => `<option value="${escapeAttr(s.id)}" ${s.id === selectedSubjectId ? "selected" : ""}>${escapeHtml(s.name)}</option>`).join("")}
+              </select>
+            </div>
+            <button class="btn btn-primary" onclick="navigateTo('journal')">Перейти к журналу</button>
+          </div>
+          <div class="card">
+            <div class="card-title"><span>Поурочное расписание (01.09.2026–26.05.2027)</span></div>
+            <div style="font-size:12px;color:var(--muted);margin-bottom:8px;">
+              Всего занятий в расписании учебного года: <strong>${db.schedule.length}</strong>.
+            </div>
+            <button class="btn btn-outline btn-sm" onclick="navigateTo('schedule')">Открыть расписание по предметам и урокам</button>
+          </div>
+        </div>
+      `;
+    }
+
+    // ==================== JOURNAL (MESH EXACT LAYOUT + LARGE STUDENT NAMES) ====================
+    function setGuide(studentId, lessonId) {
+      activeGuideStudentId = studentId;
+      activeGuideLessonId = lessonId;
+      applyGuidesDom();
+    }
+
+    function applyGuidesDom() {
+      document.querySelectorAll("table.journal-table tr[data-student-id]").forEach(tr => {
+        const sid = tr.getAttribute("data-student-id");
+        tr.classList.toggle("guide-row-active", sid === activeGuideStudentId);
+      });
+      document.querySelectorAll("table.journal-table [data-lesson-id]").forEach(el => {
+        const lid = el.getAttribute("data-lesson-id");
+        el.classList.toggle("guide-col-active", lid === activeGuideLessonId);
+      });
+      document.querySelectorAll("table.journal-table td.j-cell").forEach(td => {
+        const sid = td.getAttribute("data-student-id");
+        const lid = td.getAttribute("data-lesson-id");
+        td.classList.toggle("guide-crosshair", sid === activeGuideStudentId && lid === activeGuideLessonId);
+      });
+    }
+
+    function buildGroupedMonthHeaders(classLessons) {
+      if (!classLessons.length) return `<th class="month-band-th">ДЕКАБРЬ</th>`;
+      const groups = [];
+      classLessons.forEach(l => {
+        const mName = getMonthRuUpper(l.date);
+        const last = groups[groups.length - 1];
+        if (last && last.label === mName) last.span++;
+        else groups.push({ label: mName, span: 1 });
+      });
+      return groups.map(g => `<th colspan="${g.span}" class="month-band-th">${escapeHtml(g.label)}</th>`).join("");
+    }
+
+    function buildGroupedTopicHeaders(classLessons) {
+      if (!classLessons.length) return `<th class="topic-band-th"><span class="topic-pill-dot"></span>Организмы — тела живой природы</th>`;
+      const groups = [];
+      classLessons.forEach(l => {
+        const tName = l.topic || "Без темы";
+        const last = groups[groups.length - 1];
+        if (last && last.label === tName) last.span++;
+        else groups.push({ label: tName, span: 1 });
+      });
+      return groups.map(g => `
+        <th colspan="${g.span}" class="topic-band-th" title="${escapeAttr(g.label)}">
+          <span class="topic-pill-dot"></span>${escapeHtml(g.label)}
+        </th>
+      `).join("");
+    }
+
+    function renderJournal(container) {
+      const allClassStudents = db.students.filter(s => s.className === selectedClass);
+      const classStudents = studentSearchQuery.trim()
+        ? allClassStudents.filter(s => s.fullName.toLowerCase().includes(studentSearchQuery.trim().toLowerCase()))
+        : allClassStudents;
+
+      const classLessons = db.lessons
+        .filter(l => l.className === selectedClass && l.subjectId === selectedSubjectId)
+        .sort((a, b) => a.date.localeCompare(b.date) || (a.lessonNumber || 1) - (b.lessonNumber || 1));
+
+      const meshTopHtml = `
+        <div class="mesh-journal-topbar">
+          <div class="mesh-back-title">
+            <button type="button" class="mesh-back-circle" title="На рабочий стол" onclick="navigateTo('desktop')">←</button>
+            <span>Журнал ${escapeHtml(getSubjectName(selectedSubjectId))} ${escapeHtml(selectedClass)}</span>
+            <span class="badge">${allClassStudents.length} уч.</span>
+          </div>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
+            <button type="button" class="btn btn-outline btn-sm" onclick="openCreateClassModal()">+ Класс</button>
+            <button type="button" class="btn btn-outline btn-sm" onclick="openAddStudentModal('${escapeAttr(selectedClass)}')">+ Ученик</button>
+            <button type="button" class="btn btn-primary btn-sm" onclick="openAddColumnModal()">+ Столбик у даты</button>
+            <button type="button" class="mesh-extended-btn" onclick="extendedMode = !extendedMode; renderCurrentRoute();">
+              <span>${extendedMode ? "Обычный режим" : "Расширенный режим"}</span>
+              <span>⌄</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="mesh-toolbar-strip">
+          <select class="mesh-filter-select" onchange="selectedClass=this.value; mobileStudentIndex=0; activeGuideStudentId=null; activeGuideLessonId=null; renderCurrentRoute();">
+            ${db.classes.map(c => `<option value="${escapeAttr(c)}" ${c === selectedClass ? "selected" : ""}>Класс ${escapeHtml(c)}</option>`).join("")}
+          </select>
+          <select class="mesh-filter-select" onchange="selectedSubjectId=this.value; activeGuideLessonId=null; renderCurrentRoute();">
+            ${db.subjects.map(s => `<option value="${escapeAttr(s.id)}" ${s.id === selectedSubjectId ? "selected" : ""}>${escapeHtml(s.name)}</option>`).join("")}
+          </select>
+          <input
+            type="text"
+            class="form-input"
+            style="width:200px;"
+            placeholder="Поиск по списку учащихся..."
+            value="${escapeAttr(studentSearchQuery)}"
+            oninput="studentSearchQuery=this.value; renderCurrentRoute();"
+          />
+          <label style="font-size:12px;display:inline-flex;align-items:center;gap:4px;">
+            Имя (px):
+            <input type="number" step="0.5" min="11" max="22" value="${studentNameFontPx}" style="width:58px;" class="form-input" onchange="studentNameFontPx=Math.max(11,parseFloat(this.value)||13.5); document.documentElement.style.setProperty('--student-font-size', studentNameFontPx+'px'); renderCurrentRoute();" />
+          </label>
+          <label style="font-size:12px;display:inline-flex;align-items:center;gap:4px;">
+            Клетка (px):
+            <input type="number" step="0.1" min="8" max="16" value="${cellFontPx}" style="width:58px;" class="form-input" onchange="cellFontPx=Math.max(8,parseFloat(this.value)||9.3); document.documentElement.style.setProperty('--cell-size', cellFontPx+'px'); renderCurrentRoute();" />
+          </label>
+          <button type="button" class="btn btn-outline btn-sm" onclick="clearAllGradesConfirm()">Очистить оценки</button>
+        </div>
+      `;
+
+      const dateHeaders = classLessons.map(l => {
+        const hasHw = Boolean(l.homework && l.homework.trim());
+        const dayNum = l.date ? l.date.slice(8, 10).replace(/^0/, "") : "—";
+        const typeLabel = l.columnType || "ДЗ";
+        return `
+          <th data-lesson-id="${l.id}" style="padding:2px 2px 0;">
+            <div style="display:flex;flex-direction:column;align-items:center;gap:2px;">
+              <button type="button" class="house-btn ${hasHw ? "has-hw" : ""}" title="Открыть урок и ДЗ (${escapeAttr(l.date)})" onclick="openHomeworkModal('${l.id}')">🏠</button>
+              <span style="font-size:11px;font-weight:700;cursor:pointer;" title="Изменить тему или столбец (${escapeAttr(l.date)})" onclick="openEditTopicModal('${l.id}')">${escapeHtml(dayNum)}</span>
+              <span class="col-type-subrow" title="${escapeAttr(typeLabel)}">${escapeHtml(getGradeTypeShort(typeLabel))}</span>
+            </div>
+          </th>
+        `;
+      }).join("");
+
+      const extraColsHeader = extendedMode
+        ? `<th rowspan="3" style="padding:3px 6px;background:#e6edf8;">5 / 4 / 3 / 2</th>`
+        : "";
+
+      const studentRows = classStudents.map((st, idx) => {
+        const cellsHtml = classLessons.map(l => {
+          const gList = getCellGrades(l.id, st.id);
+          const inner = gList.length
+            ? `<div class="grade-multi-wrap">${gList.map((g, gIdx) => {
+                const dotHtml = g.hasDot
+                  ? `<span class="grade-dot" onclick="event.stopPropagation(); setGuide('${st.id}','${l.id}'); openDotDeadlineModal('${l.id}','${st.id}',${gIdx})">•</span>`
+                  : "";
+                const subCnt = gList.length > 1 ? `<span class="grade-sub-cnt">${gIdx + 1}</span>` : "";
+                return `
+                  <span
+                    class="grade-chip"
+                    style="color:${gradeColor(g.value)};"
+                    onmouseenter="showGradeTooltip(event,'${l.id}','${st.id}',${gIdx})"
+                    onmousemove="positionGradeTooltip(event)"
+                    onmouseleave="hideGradeTooltip()"
+                    onclick="event.stopPropagation(); setGuide('${st.id}','${l.id}'); openGradeEditorModal('${l.id}','${st.id}',${gList.length > 1 ? null : gIdx})"
+                  >${escapeHtml(g.value)}${dotHtml}${subCnt}</span>
+                `;
+              }).join("")}</div>`
+            : "";
+
+          return `
+            <td
+              class="j-cell"
+              data-student-id="${st.id}"
+              data-lesson-id="${l.id}"
+              onmouseenter="setGuide('${st.id}','${l.id}')"
+              onclick="setGuide('${st.id}','${l.id}'); openGradeEditorModal('${l.id}','${st.id}',null)"
+            >${inner}</td>
+          `;
+        }).join("");
+
+        let extraCellsHtml = "";
+        if (extendedMode) {
+          const counts = { "5": 0, "4": 0, "3": 0, "2": 0 };
+          classLessons.forEach(l => {
+            getCellGrades(l.id, st.id).forEach(g => {
+              if (counts[g.value] !== undefined) counts[g.value]++;
+            });
+          });
+          extraCellsHtml = `<td style="padding:0 5px;font-size:10px;background:#f8fafc;">${counts["5"]}/${counts["4"]}/${counts["3"]}/${counts["2"]}</td>`;
+        }
+
+        return `
+          <tr data-student-id="${st.id}" onclick="setGuide('${st.id}', activeGuideLessonId)">
+            <td class="sticky-col" title="${escapeAttr(st.fullName)}">${idx + 1}. ${escapeHtml(st.fullName)}</td>
+            ${cellsHtml}
+            <td style="padding:0 6px;font-weight:700;font-size:11.5px;background:#f8fafc;">${computeAverageForStudent(st.id, selectedSubjectId)}</td>
+            ${extraCellsHtml}
+          </tr>
+        `;
+      }).join("");
+
+      container.innerHTML = `
+        ${meshTopHtml}
+        <div class="card" style="padding:6px;">
+          <div class="journal-scroll" onmouseleave="hideGradeTooltip()">
+            <table class="journal-table" style="--cell-size:${cellFontPx}px;--student-font-size:${studentNameFontPx}px;">
+              <thead>
+                <tr>
+                  <th class="sticky-col" style="background:#fff;"></th>
+                  ${buildGroupedMonthHeaders(classLessons)}
+                  <th rowspan="3" style="padding:3px 6px;background:#f8fafc;font-size:11px;">Ср.</th>
+                  ${extraColsHeader}
+                </tr>
+                <tr>
+                  <th class="sticky-col" style="background:#fdecec;border-bottom:1px solid #f5c2c2;"></th>
+                  ${buildGroupedTopicHeaders(classLessons)}
+                </tr>
+                <tr>
+                  <th class="sticky-col">Список учащихся (${classStudents.length})</th>
+                  ${dateHeaders}
+                </tr>
+              </thead>
+              <tbody>${studentRows}</tbody>
+            </table>
+          </div>
+        </div>
+      `;
+      applyGuidesDom();
+    }
+
+    // ==================== ADD COLUMN NEXT TO DATE + TOP 35 TYPES ====================
+    function openAddColumnModal() {
+      const existingDates = [...new Set(
+        db.lessons.filter(l => l.className === selectedClass && l.subjectId === selectedSubjectId).map(l => l.date)
+      )].sort();
+
+      const typeOptions = TOP_35_GRADE_TYPES.map((t, idx) =>
+        `<option value="${escapeAttr(t.label)}" ${idx === 0 ? "selected" : ""}>${escapeHtml(t.label)} (${escapeHtml(t.short)})</option>`
+      ).join("");
+
+      openModal("Создать новый столбик рядом с указанной датой", `
+        <form id="addColForm">
+          <div class="form-group">
+            <label class="form-label">Указанная дата</label>
+            <select id="colAnchorDate" class="form-select">
+              ${existingDates.length ? existingDates.map(d => `<option value="${escapeAttr(d)}">${escapeHtml(d)}</option>`).join("") : `<option value="2026-12-17">2026-12-17</option>`}
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Расположение рядом с датой</label>
+            <select id="colPosition" class="form-select">
+              <option value="after">Рядом с датой (следующий день)</option>
+              <option value="before">Перед указанной датой</option>
+              <option value="same">В ту же дату</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Дата столбца</label>
+            <input id="colNewDate" type="date" class="form-input" value="${existingDates[existingDates.length - 1] || "2026-12-17"}" required />
+          </div>
+          <div class="form-group">
+            <label class="form-label">Тип отметки / название столбика (Топ-35)</label>
+            <select id="colGradeType" class="form-select">${typeOptions}</select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Тема урока</label>
+            <input id="colTopic" type="text" class="form-input" placeholder="Введите тему урока" required />
+          </div>
+          <button type="submit" class="btn btn-primary" style="width:100%;">Создать столбик</button>
+        </form>
+      `);
+
+      document.getElementById("addColForm").addEventListener("submit", function (e) {
+        e.preventDefault();
+        const anchor = document.getElementById("colAnchorDate").value;
+        const pos = document.getElementById("colPosition").value;
+        const newDate = document.getElementById("colNewDate").value;
+        const columnType = document.getElementById("colGradeType").value;
+        const topic = document.getElementById("colTopic").value.trim();
+
+        let targetDate = newDate;
+        if (anchor && newDate === anchor && (pos === "after" || pos === "before")) {
+          const dt = new Date(anchor + "T12:00:00");
+          if (!isNaN(dt.getTime())) {
+            dt.setDate(dt.getDate() + (pos === "after" ? 1 : -1));
+            targetDate = dt.toISOString().slice(0, 10);
+          }
+        }
+
+        const subjObj = db.subjects.find(s => s.id === selectedSubjectId);
+        db.lessons.push({
+          id: "les-" + Date.now() + "-" + Math.floor(Math.random() * 1000),
+          className: selectedClass,
+          subjectId: selectedSubjectId,
+          teacherId: subjObj ? subjObj.teacherId : currentUser.id,
+          date: targetDate,
+          columnType,
+          lessonNumber: db.lessons.length + 1,
+          timeRange: "08:30 - 09:15",
+          room: "каб. 201",
+          topic,
+          results: [topic],
+          materials: [],
+          homework: "",
+          homeworkDue: "",
+          completedBy: []
+        });
+        closeModal();
+        saveState();
+      });
+    }
+
+    function openEditTopicModal(lessonId) {
+      const lesson = db.lessons.find(l => l.id === lessonId);
+      if (!lesson) return;
+
+      const currentType = lesson.columnType || "ДЗ";
+      const typeOptions = TOP_35_GRADE_TYPES.map(t =>
+        `<option value="${escapeAttr(t.label)}" ${t.label === currentType ? "selected" : ""}>${escapeHtml(t.label)} (${escapeHtml(t.short)})</option>`
+      ).join("");
+
+      openModal("Изменить тему и тип столбца вручную", `
+        <form id="editTopicForm">
+          <div class="form-group">
+            <label class="form-label">Дата</label>
+            <input type="date" id="topicDateInput" class="form-input" value="${escapeAttr(lesson.date)}" required />
+          </div>
+          <div class="form-group">
+            <label class="form-label">Тип отметки / столбика (Топ-35)</label>
+            <select id="topicTypeSelect" class="form-select">${typeOptions}</select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Тема урока</label>
+            <input type="text" id="topicTextInput" class="form-input" value="${escapeAttr(lesson.topic || "")}" required />
+          </div>
+          <div style="display:flex;gap:8px;">
+            <button type="submit" class="btn btn-primary" style="flex:1;">Сохранить</button>
+            <button type="button" class="btn btn-danger btn-sm" onclick="deleteLessonColumn('${lesson.id}')">Удалить столбик</button>
+          </div>
+        </form>
+      `);
+
+      document.getElementById("editTopicForm").addEventListener("submit", function (e) {
+        e.preventDefault();
+        lesson.date = document.getElementById("topicDateInput").value;
+        lesson.columnType = document.getElementById("topicTypeSelect").value;
+        lesson.topic = document.getElementById("topicTextInput").value.trim();
+        closeModal();
+        saveState();
+      });
+    }
+
+    function deleteLessonColumn(lessonId) {
+      db.lessons = db.lessons.filter(l => l.id !== lessonId);
+      Object.keys(db.grades).forEach(k => {
+        if (k.startsWith(lessonId + "__")) delete db.grades[k];
+      });
+      closeModal();
+      saveState();
+    }
+
+    // ==================== LESSON & HOMEWORK WINDOW ====================
+    function openHomeworkModal(lessonId) {
+      const lesson = db.lessons.find(l => l.id === lessonId);
+      if (!lesson) return;
+      if (!Array.isArray(lesson.results)) lesson.results = lesson.topic ? [lesson.topic] : [];
+      if (!Array.isArray(lesson.materials)) lesson.materials = [];
+
+      const isTeacher = currentUser.role === "teacher";
+      const classCount = db.students.filter(s => s.className === lesson.className).length;
+      const dObj = new Date((lesson.date || "2026-12-14") + "T12:00:00");
+      const dayRu = ["Воскресенье", "Понедельник", "Вторник", "Среда", "Четверг", "Пятница", "Суббота"][dObj.getDay()] || "";
+      const dmShort = (lesson.date || "2026-12-14").slice(5).split("-").reverse().join(".");
+
+      openModal(`${escapeHtml(dmShort)} ${escapeHtml(dayRu)} • ${escapeHtml(getSubjectName(lesson.subjectId))} (${escapeHtml(lesson.timeRange || "10:25 - 11:10")})`, `
+        <div style="font-size:12.5px;font-weight:700;margin-bottom:10px;">
+          ${escapeHtml(lesson.topic || "Тема урока")} • <span style="font-weight:400;color:var(--muted);">Учитель: ${escapeHtml(getTeacherName(lesson.teacherId))}</span>
+        </div>
+
+        <div class="hw-three-col">
+          <div class="hw-panel">
+            <div style="font-weight:700;font-size:12px;margin-bottom:6px;">Планируемые результаты</div>
+            <div id="resultsList" style="font-size:11.5px;margin-bottom:8px;">
+              ${lesson.results.map(r => `<div style="padding:4px 6px;background:#fff;border:1px solid var(--border);border-radius:6px;margin-bottom:4px;">${escapeHtml(r)}</div>`).join("") || `<div style="color:var(--muted);">Не указаны</div>`}
+            </div>
+            ${
+              isTeacher
+                ? `<div style="display:flex;gap:4px;">
+                    <input type="text" id="newResultInput" class="form-input" style="padding:5px 7px;font-size:11px;" placeholder="Добавить дид. единицу" />
+                    <button type="button" class="btn btn-outline btn-sm" onclick="addLessonResult('${lesson.id}')">+</button>
+                   </div>`
+                : ""
+            }
+          </div>
+
+          <div class="hw-panel">
+            <div style="font-weight:700;font-size:12px;margin-bottom:6px;">Материалы к уроку</div>
+            <div id="materialsList" style="font-size:11.5px;margin-bottom:8px;">
+              ${
+                lesson.materials.length
+                  ? lesson.materials.map(m => `<div style="padding:4px 6px;background:#fff;border:1px solid var(--border);border-radius:6px;margin-bottom:4px;">${escapeHtml(m)}</div>`).join("")
+                  : `<div style="text-align:center;color:var(--muted);padding:16px 6px;">Вы пока не добавили ни одного материала к уроку</div>`
+              }
+            </div>
+            ${
+              isTeacher
+                ? `<button type="button" class="btn btn-outline btn-sm" style="width:100%;" onclick="addLessonMaterial('${lesson.id}')">+ Добавить материалы</button>`
+                : ""
+            }
+          </div>
+
+          <div class="hw-panel">
+            <div style="font-weight:700;font-size:12px;margin-bottom:6px;">Домашнее задание</div>
+            <form id="hwModalForm">
+              <div class="form-group">
+                <label class="form-label">Тема урока</label>
+                <input type="text" id="hwModalTopic" class="form-input" value="${escapeAttr(lesson.topic || "")}" ${isTeacher ? "" : "disabled"} />
+              </div>
+              <div class="form-group">
+                <label class="form-label">Задание</label>
+                <textarea id="hwModalText" rows="3" class="form-textarea" placeholder="Текст домашнего задания..." ${isTeacher ? "" : "disabled"}>${escapeHtml(lesson.homework || "")}</textarea>
+              </div>
+              <div class="form-group">
+                <label class="form-label">Проверить / сдать к дате</label>
+                <input type="date" id="hwModalDue" class="form-input" value="${escapeAttr(lesson.homeworkDue || "")}" ${isTeacher ? "" : "disabled"} />
+              </div>
+              <div style="font-size:11px;color:var(--muted);margin-bottom:8px;">Для учеников: ${classCount} из ${classCount}</div>
+              ${
+                isTeacher
+                  ? `<button type="submit" class="btn btn-primary" style="width:100%;">+ Создать домашнее задание</button>`
+                  : `<button type="button" class="btn btn-primary" style="width:100%;" onclick="toggleHomeworkDone('${lesson.id}')">${Array.isArray(lesson.completedBy) && lesson.completedBy.includes(currentUser.id) ? "✓ Выполнено (снять отметку)" : "Отметить ДЗ как выполненное"}</button>`
+              }
+            </form>
+          </div>
+        </div>
+      `);
+
+      if (isTeacher) {
+        document.getElementById("hwModalForm").addEventListener("submit", function (e) {
+          e.preventDefault();
+          lesson.topic = document.getElementById("hwModalTopic").value.trim();
+          lesson.homework = document.getElementById("hwModalText").value.trim();
+          lesson.homeworkDue = document.getElementById("hwModalDue").value;
+          closeModal();
+          saveState();
+        });
+      }
+    }
+
+    function addLessonResult(lessonId) {
+      const lesson = db.lessons.find(l => l.id === lessonId);
+      const inp = document.getElementById("newResultInput");
+      if (!lesson || !inp || !inp.value.trim()) return;
+      if (!Array.isArray(lesson.results)) lesson.results = [];
+      lesson.results.push(inp.value.trim());
+      saveState();
+      openHomeworkModal(lessonId);
+    }
+
+    function addLessonMaterial(lessonId) {
+      const lesson = db.lessons.find(l => l.id === lessonId);
+      if (!lesson) return;
+      const title = prompt("Введите название или ссылку на материал к уроку:");
+      if (!title || !title.trim()) return;
+      if (!Array.isArray(lesson.materials)) lesson.materials = [];
+      lesson.materials.push(title.trim());
+      saveState();
+      openHomeworkModal(lessonId);
+    }
+
+    function toggleHomeworkDone(lessonId) {
+      const lesson = db.lessons.find(l => l.id === lessonId);
+      if (!lesson) return;
+      if (!Array.isArray(lesson.completedBy)) lesson.completedBy = [];
+      const idx = lesson.completedBy.indexOf(currentUser.id);
+      if (idx >= 0) lesson.completedBy.splice(idx, 1);
+      else lesson.completedBy.push(currentUser.id);
+      closeModal();
+      saveState();
+    }
+
+    // ==================== MESH GRADE MODAL (WITH TABS & MULTIPLE GRADES IN CELL) ====================
+    function openGradeEditorModal(lessonId, studentId, existingIdx = null, subTab = "marks", forceAddNew = false) {
+      hideGradeTooltip();
+      const student = db.students.find(s => s.id === studentId);
+      const lesson = db.lessons.find(l => l.id === lessonId);
+      if (!student || !lesson) return;
+
+      const list = getCellGrades(lessonId, studentId);
+      const dmRu = (lesson.date || "").split("-").reverse().join(".");
+
+      // If cell already has grades and user clicked cell without picking a single grade or forcing "+ Ещё отметка", show MESH cell grades overview
+      if (!forceAddNew && existingIdx === null && list.length > 0 && subTab === "marks") {
+        const cardsHtml = list.map((g, idx) => `
+          <div class="cell-grade-card">
+            <div style="display:flex;align-items:center;gap:10px;">
+              <span class="cell-grade-box" style="color:${gradeColor(g.value)};">${escapeHtml(g.value)}${g.hasDot ? '<span style="color:var(--danger);">•</span>' : ""}</span>
+              <div>
+                <div style="font-size:10.5px;color:#64748b;">форма контроля</div>
+                <div style="font-size:13px;font-weight:600;color:#1e293b;">${escapeHtml(g.controlType || "ДЗ")}</div>
+                ${g.comment ? `<div style="font-size:11px;color:#475569;margin-top:2px;">${escapeHtml(g.comment)}</div>` : ""}
+                ${g.hasDot && g.fixUntil ? `<div style="font-size:10.5px;color:#b91c1c;font-weight:600;">Исправить до: ${escapeHtml(g.fixUntil)}</div>` : ""}
+              </div>
+            </div>
+            <div style="display:flex;gap:6px;">
+              <button type="button" class="btn btn-outline btn-sm" onclick="openGradeEditorModal('${lessonId}','${studentId}',${idx},'marks',false)">Изменить</button>
+              <button type="button" class="btn btn-danger btn-sm" onclick="deleteGradeItem('${lessonId}','${studentId}',${idx})">✕</button>
+            </div>
+          </div>
+        `).join("");
+
+        openModal(`${student.fullName} на ${dmRu}`, `
+          <div class="mesh-modal-tabs">
+            <div style="display:flex;gap:14px;">
+              <button type="button" class="mesh-tab-link active">Отметки ученика</button>
+              <button type="button" class="mesh-tab-link" onclick="openGradeEditorModal('${lessonId}','${studentId}',0,'lessonComment',false)">Комментарии к уроку</button>
+            </div>
+          </div>
+          <div style="font-size:13px;font-weight:600;margin-bottom:8px;">Оценки в ячейке</div>
+          <div class="cell-grades-stack">${cardsHtml}</div>
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+            <button type="button" class="btn btn-outline" onclick="openGradeEditorModal('${lessonId}','${studentId}',null,'marks',true)">+ Ещё отметка</button>
+            <button type="button" class="btn btn-outline" onclick="closeModal()">Закрыть</button>
+          </div>
+        `);
+        return;
+      }
+
+      const existing = (!forceAddNew && existingIdx !== null && list[existingIdx]) ? list[existingIdx] : null;
+      let chosenVal = existing ? existing.value : "5";
+      const vals = ["5", "4", "3", "2", "Н", "Б", "У"];
+      const initialType = existing ? (existing.controlType || lesson.columnType || "ДЗ") : (lesson.columnType || "ДЗ");
+      const isAbsentChecked = chosenVal === "Н";
+
+      const typeOptions = TOP_35_GRADE_TYPES.map(t =>
+        `<option value="${escapeAttr(t.label)}" ${t.label === initialType ? "selected" : ""}>${escapeHtml(t.label)} (${escapeHtml(t.short)})</option>`
+      ).join("");
+
+      const bodyHtml = subTab === "lessonComment"
+        ? `
+          <div class="mesh-modal-tabs">
+            <div style="display:flex;gap:14px;">
+              <button type="button" class="mesh-tab-link" onclick="openGradeEditorModal('${lessonId}','${studentId}',${existingIdx || 0},'marks',false)">Отметки ученика</button>
+              <button type="button" class="mesh-tab-link active">Комментарии к уроку</button>
+            </div>
+          </div>
+          <form id="lessonCommentForm">
+            <div class="form-group">
+              <label class="form-label">Комментарий к уроку (${escapeHtml(getSubjectName(lesson.subjectId))}, ${escapeHtml(dmRu)})</label>
+              <textarea id="lessonCommentInput" rows="4" class="form-textarea" placeholder="Общий комментарий к уроку...">${escapeHtml(lesson.lessonComment || "")}</textarea>
+            </div>
+            <div style="display:flex;justify-content:flex-end;gap:8px;">
+              <button type="button" class="btn btn-outline" onclick="closeModal()">Отмена</button>
+              <button type="submit" class="btn btn-primary">Сохранить</button>
+            </div>
+          </form>
+        `
+        : `
+          <div class="mesh-modal-tabs">
+            <div style="display:flex;gap:14px;">
+              <button type="button" class="mesh-tab-link active">Отметки ученика</button>
+              <button type="button" class="mesh-tab-link" onclick="openGradeEditorModal('${lessonId}','${studentId}',${existingIdx || 0},'lessonComment',false)">Комментарии к уроку</button>
+            </div>
+            <label class="mesh-switch-label">
+              <span>Не был</span>
+              <input type="checkbox" id="notAttendedSwitch" ${isAbsentChecked ? "checked" : ""} />
+            </label>
+          </div>
+
+          <form id="gradeMeshForm">
+            <div class="form-group">
+              <label class="form-label">Отметка за</label>
+              <select id="gradeControlType" class="form-select">${typeOptions}</select>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">Отметка</label>
+              <div class="grade-picker-row" id="gradeValPicker">
+                ${vals.map(v => `<button type="button" class="grade-opt-btn ${v === chosenVal ? "active" : ""}" data-val="${v}">${v}</button>`).join("")}
+                <label class="mesh-switch-label" style="margin-left:10px;font-weight:600;">
+                  <input type="checkbox" id="gradeHasDot" ${existing && existing.hasDot ? "checked" : ""} />
+                  <span>Точка</span>
+                </label>
+              </div>
+            </div>
+
+            <div class="form-group" id="dotDeadlineBox" style="display:${existing && existing.hasDot ? "block" : "none"};">
+              <label class="form-label">До какого числа можно исправить</label>
+              <input type="date" id="gradeFixUntil" class="form-input" value="${escapeAttr(existing && existing.fixUntil ? existing.fixUntil : "2026-12-25")}" />
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">Комментарий к отметке</label>
+              <textarea id="gradeComment" rows="2" class="form-textarea" placeholder="Введите сюда комментарий к отметке...">${escapeHtml(existing ? existing.comment || "" : "")}</textarea>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">Тема</label>
+              <input type="text" id="gradeLessonTopic" class="form-input" value="${escapeAttr(lesson.topic || "")}" />
+            </div>
+
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:14px;flex-wrap:wrap;">
+              <div style="display:flex;gap:8px;">
+                ${
+                  existing
+                    ? `<button type="button" class="btn btn-danger btn-sm" onclick="deleteGradeItem('${lessonId}','${studentId}',${existingIdx})">Удалить</button>`
+                    : `<button type="button" class="btn btn-outline btn-sm" onclick="addAnotherGradeInModal('${lessonId}','${studentId}')">+ Ещё отметка</button>`
+                }
+              </div>
+              <div style="display:flex;gap:8px;">
+                <button type="button" class="btn btn-outline" onclick="closeModal()">Отмена</button>
+                <button type="submit" class="btn btn-primary">${existing ? "Сохранить" : "Добавить в журнал"}</button>
+              </div>
+            </div>
+          </form>
+        `;
+
+      openModal(`${student.fullName} на ${dmRu}`, bodyHtml);
+
+      if (subTab === "lessonComment") {
+        document.getElementById("lessonCommentForm").addEventListener("submit", function (e) {
+          e.preventDefault();
+          lesson.lessonComment = document.getElementById("lessonCommentInput").value.trim();
+          closeModal();
+          saveState();
+        });
+        return;
+      }
+
+      const selectGradeBtn = (val) => {
+        chosenVal = val;
+        document.querySelectorAll("#gradeValPicker .grade-opt-btn").forEach(b => {
+          b.classList.toggle("active", b.getAttribute("data-val") === val);
+        });
+        const nb = document.getElementById("notAttendedSwitch");
+        if (nb) nb.checked = (val === "Н");
+      };
+
+      document.querySelectorAll("#gradeValPicker .grade-opt-btn").forEach(btn => {
+        btn.addEventListener("click", () => selectGradeBtn(btn.getAttribute("data-val")));
+      });
+
+      const notAttSwitch = document.getElementById("notAttendedSwitch");
+      if (notAttSwitch) {
+        notAttSwitch.addEventListener("change", () => {
+          selectGradeBtn(notAttSwitch.checked ? "Н" : "5");
+        });
+      }
+
+      const dotCheck = document.getElementById("gradeHasDot");
+      const dotBox = document.getElementById("dotDeadlineBox");
+      dotCheck.addEventListener("change", () => {
+        dotBox.style.display = dotCheck.checked ? "block" : "none";
+      });
+
+      document.getElementById("gradeMeshForm").addEventListener("submit", function (e) {
+        e.preventDefault();
+        const key = `${lessonId}__${studentId}`;
+        if (!Array.isArray(db.grades[key])) db.grades[key] = [];
+
+        const selectedControl = document.getElementById("gradeControlType").value;
+        lesson.topic = document.getElementById("gradeLessonTopic").value.trim() || lesson.topic;
+        if (!existing && !lesson.columnType) lesson.columnType = selectedControl;
+
+        const hasDot = dotCheck.checked;
+        const fixUntil = hasDot ? document.getElementById("gradeFixUntil").value : "";
+
+        const payload = {
+          id: existing ? existing.id : ("gr-" + Date.now() + "-" + Math.floor(Math.random() * 1000)),
+          value: chosenVal,
+          controlType: selectedControl,
+          comment: document.getElementById("gradeComment").value.trim(),
+          hasDot,
+          fixUntil
+        };
+
+        if (existing) db.grades[key][existingIdx] = payload;
+        else db.grades[key].push(payload);
+
+        closeModal();
+        saveState();
+      });
+    }
+
+    function addAnotherGradeInModal(lessonId, studentId) {
+      const key = `${lessonId}__${studentId}`;
+      if (!Array.isArray(db.grades[key])) db.grades[key] = [];
+      const chosenVal = document.querySelector("#gradeValPicker .grade-opt-btn.active")?.getAttribute("data-val") || "5";
+      const selectedControl = document.getElementById("gradeControlType")?.value || "ДЗ";
+      const comment = document.getElementById("gradeComment")?.value.trim() || "";
+      const hasDot = Boolean(document.getElementById("gradeHasDot")?.checked);
+      const fixUntil = hasDot ? (document.getElementById("gradeFixUntil")?.value || "2026-12-25") : "";
+
+      db.grades[key].push({
+        id: "gr-" + Date.now() + "-" + Math.floor(Math.random() * 1000),
+        value: chosenVal,
+        controlType: selectedControl,
+        comment,
+        hasDot,
+        fixUntil
+      });
+      saveState();
+      openGradeEditorModal(lessonId, studentId, null, "marks", false);
+    }
+
+    function openDotDeadlineModal(lessonId, studentId, gradeIdx) {
+      hideGradeTooltip();
+      const key = `${lessonId}__${studentId}`;
+      const list = db.grades[key];
+      if (!list || !list[gradeIdx]) return;
+      const g = list[gradeIdx];
+      const student = db.students.find(s => s.id === studentId);
+
+      openModal(`Срок исправления оценки (•) • ${student ? student.fullName : ""}`, `
+        <div style="font-size:13px;margin-bottom:10px;">
+          Оценка: <strong style="color:${gradeColor(g.value)};font-size:15px;">${escapeHtml(g.value)}</strong> • ${escapeHtml(g.controlType || "")}
+        </div>
+        ${
+          currentUser.role === "teacher"
+            ? `
+              <form id="dotForm">
+                <div class="form-group">
+                  <label class="form-label">Выберите дату, до какого числа можно исправить</label>
+                  <input type="date" id="dotFixDateInput" class="form-input" value="${escapeAttr(g.fixUntil || "2026-12-25")}" required />
+                </div>
+                <div class="form-group" style="display:flex;align-items:center;gap:6px;">
+                  <input type="checkbox" id="dotActiveCheck" ${g.hasDot ? "checked" : ""} />
+                  <label for="dotActiveCheck" class="form-label" style="margin:0;">Оставить точку (•) у оценки</label>
+                </div>
+                <div style="display:flex;gap:8px;">
+                  <button type="submit" class="btn btn-primary" style="flex:1;">Сохранить дату</button>
+                  <button type="button" class="btn btn-outline" onclick="openGradeEditorModal('${lessonId}','${studentId}',${gradeIdx},'marks',false)">Открыть оценку</button>
+                </div>
+              </form>
+            `
+            : `
+              <div style="padding:10px;border:1px solid var(--border);border-radius:8px;background:#fef2f2;color:#b91c1c;font-size:13px;">
+                Можно исправить до: <strong>${escapeHtml(g.fixUntil || "не указано")}</strong>
+              </div>
+            `
+        }
+      `);
+
+      if (currentUser.role === "teacher") {
+        document.getElementById("dotForm").addEventListener("submit", function (e) {
+          e.preventDefault();
+          g.fixUntil = document.getElementById("dotFixDateInput").value;
+          g.hasDot = document.getElementById("dotActiveCheck").checked;
+          closeModal();
+          saveState();
+        });
+      }
+    }
+
+    function deleteGradeItem(lessonId, studentId, gradeIdx) {
+      const key = `${lessonId}__${studentId}`;
+      if (!Array.isArray(db.grades[key])) return;
+      db.grades[key].splice(gradeIdx, 1);
+      if (!db.grades[key].length) delete db.grades[key];
+      closeModal();
+      saveState();
+    }
+
+    function clearAllGradesConfirm() {
+      if (!confirm("Удалить все оценки?")) return;
+      db.grades = {};
+      saveState();
+    }
+
+    // ==================== DIARY ====================
+    function renderDiary(container) {
+      const student = currentUser.role === "student" ? currentUser : (db.students.find(s => s.className === selectedClass) || db.students[0]);
+      const myLessons = db.lessons.filter(l => l.className === student.className).sort((a, b) => a.date.localeCompare(b.date));
+
+      const rows = myLessons.map(l => {
+        const gList = getCellGrades(l.id, student.id);
+        const gradesHtml = gList.length
+          ? gList.map((g, idx) => `
+              <button
+                type="button"
+                class="grade-opt-btn"
+                style="height:26px;min-width:30px;font-size:12px;color:${gradeColor(g.value)};"
+                onmouseenter="showGradeTooltip(event,'${l.id}','${student.id}',${idx})"
+                onmousemove="positionGradeTooltip(event)"
+                onmouseleave="hideGradeTooltip()"
+                onclick="${g.hasDot ? `openDotDeadlineModal('${l.id}','${student.id}',${idx})` : `openGradeEditorModal('${l.id}','${student.id}',${idx},'marks',false)`}"
+              >${escapeHtml(g.value)}${g.hasDot ? '<span style="color:var(--danger);">•</span>' : ""}</button>
+            `).join("")
+          : `<span style="color:var(--muted);">—</span>`;
+
+        const deadlines = gList.filter(g => g.hasDot && g.fixUntil).map(g =>
+          `<span class="badge" style="background:#fef2f2;color:#b91c1c;">Исправить до ${escapeHtml(g.fixUntil)}</span>`
+        ).join(" ");
+
+        const isDone = Array.isArray(l.completedBy) && l.completedBy.includes(student.id);
+
+        return `
+          <tr>
+            <td><strong>${escapeHtml(l.date)}</strong><div style="font-size:10px;color:var(--muted);">${escapeHtml(l.columnType || "ДЗ")}</div></td>
+            <td><strong>${escapeHtml(getSubjectName(l.subjectId))}</strong><div style="font-size:11px;color:var(--muted);">${escapeHtml(getTeacherName(l.teacherId))}</div></td>
+            <td>${escapeHtml(l.topic || "Без темы")}</td>
+            <td>
+              ${escapeHtml(l.homework || "Нет задания")}
+              ${l.homework ? `<div style="margin-top:4px;"><button class="btn btn-outline btn-sm" onclick="toggleHomeworkDone('${l.id}')">${isDone ? "✓ Выполнено" : "Отметить выполненным"}</button></div>` : ""}
+            </td>
+            <td>
+              <div style="display:flex;gap:4px;flex-wrap:wrap;align-items:center;">${gradesHtml}</div>
+              <div style="margin-top:4px;">${deadlines}</div>
+            </td>
+          </tr>
+        `;
+      }).join("");
+
+      container.innerHTML = `
+        <div class="card">
+          <div class="card-title">
+            <span>Дневник • ${escapeHtml(student.fullName)} (${escapeHtml(student.className)})</span>
+            <span class="badge">Средний балл: ${computeAverageForStudent(student.id)}</span>
+          </div>
+        </div>
+        <div class="card" style="padding:0;overflow:auto;">
+          <table class="data-table">
+            <thead><tr><th>Дата и тип</th><th>Предмет и учитель</th><th>Тема урока</th><th>Домашнее задание</th><th>Оценки и точки</th></tr></thead>
+            <tbody>${rows || `<tr><td colspan="5" style="text-align:center;color:var(--muted);padding:16px;">Записей пока нет.</td></tr>`}</tbody>
+          </table>
+        </div>
+      `;
+    }
+
+    // ==================== SCHEDULE (01.09.2026 - 26.05.2027 FOR EVERY SUBJECT & LESSON) ====================
+    function renderSchedule(container) {
+      const filterClass = currentUser.role === "student" ? currentUser.className : selectedClass;
+      ensureScheduleForClass(filterClass);
+
+      const months = [
+        { val: "ALL", label: "Весь период (01.09.2026–26.05.2027)" },
+        { val: "2026-09", label: "Сентябрь 2026" },
+        { val: "2026-10", label: "Октябрь 2026" },
+        { val: "2026-11", label: "Ноябрь 2026" },
+        { val: "2026-12", label: "Декабрь 2026" },
+        { val: "2027-01", label: "Январь 2027" },
+        { val: "2027-02", label: "Февраль 2027" },
+        { val: "2027-03", label: "Март 2027" },
+        { val: "2027-04", label: "Апрель 2027" },
+        { val: "2027-05", label: "Май 2027 (до 26.05)" }
+      ];
+
+      const filtered = db.schedule
+        .filter(s => s.className === filterClass)
+        .filter(s => s.date >= "2026-09-01" && s.date <= "2027-05-26")
+        .filter(s => scheduleSubjectFilter === "ALL" || s.subjectId === scheduleSubjectFilter)
+        .filter(s => scheduleMonthFilter === "ALL" || (s.date && s.date.startsWith(scheduleMonthFilter)))
+        .sort((a, b) => a.date.localeCompare(b.date) || (a.lessonNumber || 1) - (b.lessonNumber || 1));
+
+      const rowsHtml = filtered.map(item => `
+        <tr style="cursor:pointer;" onclick="openScheduleCardModal('${item.id}')">
+          <td><strong>${escapeHtml(item.date)}</strong> <span style="color:var(--muted);">(${escapeHtml(item.dayOfWeek || "")})</span></td>
+          <td>${escapeHtml(item.lessonNumber || 1)} урок • <span style="color:var(--blue);font-weight:600;">${escapeHtml(item.timeRange || "08:30 - 09:15")}</span></td>
+          <td><strong>${escapeHtml(getSubjectName(item.subjectId))}</strong></td>
+          <td>${escapeHtml(item.topic || "Тема урока")}</td>
+          <td>${escapeHtml(getTeacherName(item.teacherId))}</td>
+          <td>${escapeHtml(item.room || "—")}</td>
+        </tr>
+      `).join("");
+
+      container.innerHTML = `
+        <div class="card">
+          <div class="card-title">
+            <span>Поурочное расписание (01.09.2026 — 26.05.2027) • Класс ${escapeHtml(filterClass)}</span>
+            <span class="badge">Уроков найдено: ${filtered.length}</span>
+          </div>
+          <div class="mesh-toolbar-strip" style="margin-bottom:0;">
+            ${
+              currentUser.role === "teacher"
+                ? `<select class="mesh-filter-select" onchange="selectedClass=this.value; renderCurrentRoute();">
+                    ${db.classes.map(c => `<option value="${escapeAttr(c)}" ${c === selectedClass ? "selected" : ""}>Класс ${escapeHtml(c)}</option>`).join("")}
+                   </select>`
+                : ""
+            }
+            <select class="mesh-filter-select" onchange="scheduleSubjectFilter=this.value; renderCurrentRoute();">
+              <option value="ALL" ${scheduleSubjectFilter === "ALL" ? "selected" : ""}>Все предметы</option>
+              ${db.subjects.map(s => `<option value="${escapeAttr(s.id)}" ${s.id === scheduleSubjectFilter ? "selected" : ""}>${escapeHtml(s.name)}</option>`).join("")}
+            </select>
+            <select class="mesh-filter-select" onchange="scheduleMonthFilter=this.value; renderCurrentRoute();">
+              ${months.map(m => `<option value="${m.val}" ${m.val === scheduleMonthFilter ? "selected" : ""}>${m.label}</option>`).join("")}
+            </select>
+            ${
+              currentUser.role === "teacher"
+                ? `<button class="btn btn-primary btn-sm" onclick="openAddScheduleModal()">+ Добавить урок в расписание</button>`
+                : ""
+            }
+          </div>
+        </div>
+
+        <div class="card" style="padding:0;overflow:auto;max-height:68vh;">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Дата и день</th>
+                <th>№ урока и время</th>
+                <th>Предмет</th>
+                <th>Тема урока</th>
+                <th>Учитель</th>
+                <th>Кабинет</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${rowsHtml || `<tr><td colspan="6" style="text-align:center;color:var(--muted);padding:16px;">За выбранный период уроков нет.</td></tr>`}
+            </tbody>
+          </table>
+        </div>
+      `;
+    }
+
+    function openScheduleCardModal(schId) {
+      const item = db.schedule.find(s => s.id === schId);
+      if (!item) return;
+
+      openModal(`Карточка урока • ${getSubjectName(item.subjectId)}`, `
+        <div style="font-size:13px;line-height:1.65;">
+          <div><strong>Дата и день:</strong> ${escapeHtml(item.date)} (${escapeHtml(item.dayOfWeek || "")})</div>
+          <div><strong>Класс:</strong> ${escapeHtml(item.className)}</div>
+          <div><strong>№ урока и время:</strong> ${escapeHtml(item.lessonNumber || 1)} урок, ${escapeHtml(item.timeRange || "08:30 - 09:15")}</div>
+          <div><strong>Предмет:</strong> ${escapeHtml(getSubjectName(item.subjectId))}</div>
+          <div><strong>Учитель, который ведёт урок:</strong> ${escapeHtml(getTeacherName(item.teacherId))}</div>
+          <div><strong>Кабинет:</strong> ${escapeHtml(item.room || "—")}</div>
+          <div><strong>Тема урока:</strong> ${escapeHtml(item.topic || "Не указана")}</div>
+        </div>
+        <div style="display:flex;gap:8px;margin-top:14px;flex-wrap:wrap;">
+          ${
+            currentUser.role === "teacher"
+              ? `<button class="btn btn-primary btn-sm" onclick="openLessonInJournalFromSchedule('${item.id}')">Открыть урок в журнале</button>
+                 <button class="btn btn-danger btn-sm" onclick="deleteScheduleItem('${item.id}')">Удалить урок</button>`
+              : `<button class="btn btn-primary btn-sm" onclick="closeModal(); navigateTo('diary');">Открыть дневник</button>`
+          }
+        </div>
+      `);
+    }
+
+    function openLessonInJournalFromSchedule(schId) {
+      const item = db.schedule.find(s => s.id === schId);
+      if (!item) return;
+      selectedClass = item.className;
+      selectedSubjectId = item.subjectId;
+      let matchLesson = db.lessons.find(l => l.className === item.className && l.subjectId === item.subjectId && l.date === item.date);
+      if (!matchLesson) {
+        matchLesson = {
+          id: "les-" + Date.now() + "-" + Math.floor(Math.random() * 1000),
+          className: item.className,
+          subjectId: item.subjectId,
+          teacherId: item.teacherId,
+          date: item.date,
+          columnType: "ДЗ",
+          lessonNumber: item.lessonNumber || 1,
+          timeRange: item.timeRange || "08:30 - 09:15",
+          room: item.room || "каб. 204",
+          topic: item.topic || "Тема урока",
+          results: [item.topic || "Тема урока"],
+          materials: [],
+          homework: "",
+          homeworkDue: "",
+          completedBy: []
+        };
+        db.lessons.push(matchLesson);
+        saveState();
+      }
+      closeModal();
+      navigateTo("journal");
+    }
+
+    function deleteScheduleItem(schId) {
+      db.schedule = db.schedule.filter(x => x.id !== schId);
+      closeModal();
+      saveState();
+    }
+
+    function openAddScheduleModal() {
+      openModal("Добавить урок в расписание (01.09.2026–26.05.2027)", `
+        <form id="addSchForm">
+          <div class="form-group"><label class="form-label">Класс</label>
+            <select id="schClass" class="form-select">${db.classes.map(c => `<option value="${escapeAttr(c)}" ${c === selectedClass ? "selected" : ""}>${escapeHtml(c)}</option>`).join("")}</select>
+          </div>
+          <div class="grid-2">
+            <div class="form-group"><label class="form-label">Дата (01.09.2026–26.05.2027)</label>
+              <input type="date" id="schDate" class="form-input" min="2026-09-01" max="2027-05-26" value="2026-12-18" required />
+            </div>
+            <div class="form-group"><label class="form-label">№ урока и время</label>
+              <input type="text" id="schTime" class="form-input" value="08:30 - 09:15" required />
+            </div>
+          </div>
+          <div class="form-group"><label class="form-label">Предмет</label>
+            <select id="schSubj" class="form-select">${db.subjects.map(s => `<option value="${escapeAttr(s.id)}">${escapeHtml(s.name)}</option>`).join("")}</select>
+          </div>
+          <div class="form-group"><label class="form-label">Учитель</label>
+            <select id="schTeacher" class="form-select">${db.teachers.map(t => `<option value="${escapeAttr(t.id)}">${escapeHtml(t.fullName)}</option>`).join("")}</select>
+          </div>
+          <div class="form-group"><label class="form-label">Кабинет</label><input type="text" id="schRoom" class="form-input" value="каб. 202" /></div>
+          <div class="form-group"><label class="form-label">Тема урока</label><input type="text" id="schTopic" class="form-input" required /></div>
+          <button type="submit" class="btn btn-primary" style="width:100%;">Добавить урок</button>
+        </form>
+      `);
+
+      document.getElementById("addSchForm").addEventListener("submit", function (e) {
+        e.preventDefault();
+        const dtVal = document.getElementById("schDate").value;
+        const dtObj = new Date(dtVal + "T12:00:00");
+        const dayNames = ["Вс", "Пн", "Вт", "Ср", "Чт", "Пт", "Сб"];
+        db.schedule.push({
+          id: "sch-" + Date.now(),
+          date: dtVal,
+          dayOfWeek: isNaN(dtObj.getTime()) ? "Пн" : dayNames[dtObj.getDay()],
+          lessonNumber: 1,
+          className: document.getElementById("schClass").value,
+          subjectId: document.getElementById("schSubj").value,
+          teacherId: document.getElementById("schTeacher").value,
+          timeRange: document.getElementById("schTime").value.trim(),
+          room: document.getElementById("schRoom").value.trim(),
+          topic: document.getElementById("schTopic").value.trim()
+        });
+        closeModal();
+        saveState();
+      });
+    }
+
+    // ==================== MANAGE (CLASSES, STUDENTS, TEACHERS, SUBJECTS) ====================
+    function renderManage(container) {
+      const filteredStudents = db.students.filter(s => s.className === selectedClass);
+
+      container.innerHTML = `
+        <div class="grid-3">
+          <div class="card">
+            <div class="card-title"><span>Создать новый класс</span></div>
+            <form id="createClassForm">
+              <div class="form-group">
+                <label class="form-label">Название класса (например, 8-А)</label>
+                <input type="text" id="newClassNameInput" class="form-input" placeholder="Например: 8-А" required />
+              </div>
+              <button type="submit" class="btn btn-primary" style="width:100%;">Создать класс</button>
+            </form>
+          </div>
+
+          <div class="card">
+            <div class="card-title"><span>Добавить ученика вручную</span></div>
+            <form id="addStudentForm">
+              <div class="form-group">
+                <label class="form-label">Класс</label>
+                <select id="newStudentClass" class="form-select">
+                  ${db.classes.map(c => `<option value="${escapeAttr(c)}" ${c === selectedClass ? "selected" : ""}>${escapeHtml(c)}</option>`).join("")}
+                </select>
+              </div>
+              <div class="form-group">
+                <label class="form-label">ФИО ученика</label>
+                <input type="text" id="newStudentName" class="form-input" placeholder="Фамилия Имя Отчество" required />
+              </div>
+              <div class="grid-2">
+                <div class="form-group">
+                  <label class="form-label">Логин</label>
+                  <input type="text" id="newStudentLogin" class="form-input" placeholder="login.u" required />
+                </div>
+                <div class="form-group">
+                  <label class="form-label">Пароль</label>
+                  <input type="text" id="newStudentPass" class="form-input" placeholder="pass123" required />
+                </div>
+              </div>
+              <button type="submit" class="btn btn-primary" style="width:100%;">Добавить ученика</button>
+            </form>
+          </div>
+
+          <div class="card">
+            <div class="card-title"><span>Добавить учителя / предмет</span></div>
+            <form id="addTeacherForm" style="margin-bottom:10px;">
+              <div class="form-group"><label class="form-label">ФИО учителя</label><input type="text" id="newTeacherName" class="form-input" required /></div>
+              <div class="grid-2">
+                <div class="form-group"><label class="form-label">Логин</label><input type="text" id="newTeacherLogin" class="form-input" required /></div>
+                <div class="form-group"><label class="form-label">Пароль</label><input type="text" id="newTeacherPass" class="form-input" required /></div>
+              </div>
+              <button type="submit" class="btn btn-outline btn-sm" style="width:100%;">Добавить учителя</button>
+            </form>
+            <form id="addSubjectForm">
+              <div class="form-group"><label class="form-label">Название предмета</label><input type="text" id="newSubjectName" class="form-input" placeholder="Например: Информатика" required /></div>
+              <button type="submit" class="btn btn-outline btn-sm" style="width:100%;">Добавить предмет и расписание (01.09.26–26.05.27)</button>
+            </form>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-title">
+              <span>Классы (${db.classes.length})</span>
+              <span class="badge">Выбран: ${escapeHtml(selectedClass)}</span>
+            </div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              ${
+                db.classes.map(cls => {
+                  const cnt = db.students.filter(s => s.className === cls).length;
+                  return `<button class="btn ${cls === selectedClass ? "btn-primary" : "btn-outline"} btn-sm" onclick="selectedClass='${escapeAttr(cls)}'; renderCurrentRoute();">${escapeHtml(cls)} (${cnt} уч.)</button>`;
+                }).join("")
+              }
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-title">
+              <span>Ученики класса ${escapeHtml(selectedClass)} (${filteredStudents.length})</span>
+              <button class="btn btn-primary btn-sm" onclick="openAddStudentModal('${escapeAttr(selectedClass)}')">+ Добавить ученика</button>
+            </div>
+            <div style="max-height:240px;overflow:auto;">
+              <table class="data-table">
+                <thead><tr><th>№</th><th>ФИО</th><th>Логин</th><th>Пароль</th></tr></thead>
+                <tbody>
+                  ${
+                    filteredStudents.length
+                      ? filteredStudents.map((s, i) => `<tr><td>${i + 1}</td><td>${escapeHtml(s.fullName)}</td><td><code>${escapeHtml(s.login)}</code></td><td><code>${escapeHtml(s.password)}</code></td></tr>`).join("")
+                      : `<tr><td colspan="4" style="text-align:center;color:var(--muted);">В классе пока нет учеников</td></tr>`
+                  }
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      `;
+
+      document.getElementById("createClassForm").addEventListener("submit", function (e) {
+        e.preventDefault();
+        const clsName = document.getElementById("newClassNameInput").value.trim();
+        if (!clsName) return;
+        if (!db.classes.includes(clsName)) {
+          db.classes.push(clsName);
+        }
+        ensureScheduleForClass(clsName);
+        selectedClass = clsName;
+        saveState();
+      });
+
+      document.getElementById("addStudentForm").addEventListener("submit", function (e) {
+        e.preventDefault();
+        const clsVal = document.getElementById("newStudentClass").value;
+        const loginVal = document.getElementById("newStudentLogin").value.trim();
+        if (isLoginTaken(loginVal)) return alert("Логин уже занят");
+        db.students.push({
+          id: "st-" + Date.now(),
+          role: "student",
+          className: clsVal,
+          fullName: document.getElementById("newStudentName").value.trim(),
+          login: loginVal,
+          password: document.getElementById("newStudentPass").value,
+          avatar: ""
+        });
+        selectedClass = clsVal;
+        saveState();
+      });
+
+      document.getElementById("addTeacherForm").addEventListener("submit", function (e) {
+        e.preventDefault();
+        const login = document.getElementById("newTeacherLogin").value.trim();
+        if (isLoginTaken(login)) return alert("Логин уже занят");
+        db.teachers.push({
+          id: "t-" + Date.now(),
+          role: "teacher",
+          fullName: document.getElementById("newTeacherName").value.trim(),
+          login,
+          password: document.getElementById("newTeacherPass").value,
+          subjectId: db.subjects[0] ? db.subjects[0].id : "",
+          avatar: ""
+        });
+        saveState();
+      });
+
+      document.getElementById("addSubjectForm").addEventListener("submit", function (e) {
+        e.preventDefault();
+        const subjTitle = document.getElementById("newSubjectName").value.trim();
+        const newSubj = {
+          id: "subj-" + Date.now(),
+          name: subjTitle,
+          teacherId: currentUser.id,
+          room: "каб. 208",
+          classes: [...db.classes]
+        };
+        db.subjects.push(newSubj);
+        db.classes.forEach(cls => {
+          const rows = generateYearScheduleForSubject(cls, newSubj.id, newSubj.name, newSubj.teacherId, newSubj.room);
+          db.schedule.push(...rows);
+        });
+        selectedSubjectId = newSubj.id;
+        scheduleSubjectFilter = newSubj.id;
+        saveState();
+      });
+    }
+
+    // ==================== SETTINGS ====================
+    function renderSettings(container) {
+      container.innerHTML = `
+        <div class="card" style="max-width:520px;">
+          <div class="card-title"><span>Настройки профиля</span></div>
+          <form id="settingsForm">
+            <div class="form-group" style="display:flex;align-items:center;gap:12px;">
+              <div id="settingsAvatarPreview" class="avatar-img" style="width:48px;height:48px;font-size:16px;">
+                ${currentUser.avatar ? `<img src="${escapeAttr(currentUser.avatar)}" style="width:48px;height:48px;border-radius:50%;object-fit:cover;">` : getInitials(currentUser.fullName)}
+              </div>
+              <div>
+                <label class="form-label">Загрузить аватарку</label>
+                <input type="file" id="avatarFileInput" accept="image/*" class="form-input" />
+              </div>
+            </div>
+            <div class="form-group"><label class="form-label">URL аватарки</label><input type="text" id="avatarUrlInput" class="form-input" value="${escapeAttr(currentUser.avatar || "")}" /></div>
+            <div class="form-group"><label class="form-label">Имя / ФИО</label><input type="text" id="profileNameInput" class="form-input" value="${escapeAttr(currentUser.fullName)}" required /></div>
+            <div class="form-group"><label class="form-label">Логин</label><input type="text" id="profileLoginInput" class="form-input" value="${escapeAttr(currentUser.login)}" required /></div>
+            <div style="display:flex;gap:8px;">
+              <button type="submit" class="btn btn-primary">Сохранить</button>
+              <button type="button" class="btn btn-outline" onclick="clearAvatar()">Убрать аватарку</button>
+            </div>
+          </form>
+        </div>
+      `;
+
+      let pendingAvatar = currentUser.avatar || "";
+      document.getElementById("avatarFileInput").addEventListener("change", function (e) {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = function (ev) {
+          pendingAvatar = ev.target.result;
+          document.getElementById("avatarUrlInput").value = pendingAvatar;
+          document.getElementById("settingsAvatarPreview").innerHTML = `<img src="${escapeAttr(pendingAvatar)}" style="width:48px;height:48px;border-radius:50%;object-fit:cover;">`;
+        };
+        reader.readAsDataURL(file);
+      });
+
+      document.getElementById("settingsForm").addEventListener("submit", function (e) {
+        e.preventDefault();
+        const newName = document.getElementById("profileNameInput").value.trim();
+        const newLogin = document.getElementById("profileLoginInput").value.trim();
+        const urlVal = document.getElementById("avatarUrlInput").value.trim();
+
+        const duplicate = db.teachers.some(t => t.login === newLogin && t.id !== currentUser.id) || db.students.some(s => s.login === newLogin && s.id !== currentUser.id);
+        if (duplicate) return alert("Этот логин уже занят.");
+
+        const targetList = currentUser.role === "teacher" ? db.teachers : db.students;
+        const record = targetList.find(u => u.id === currentUser.id);
+        if (record) {
+          record.fullName = newName;
+          record.login = newLogin;
+          record.avatar = urlVal || pendingAvatar || "";
+          currentUser = record;
+        }
+        saveState();
+      });
+    }
+
+    function clearAvatar() {
+      const targetList = currentUser.role === "teacher" ? db.teachers : db.students;
+      const record = targetList.find(u => u.id === currentUser.id);
+      if (record) {
+        record.avatar = "";
+        currentUser = record;
+      }
+      saveState();
+    }
+
+    // ==================== TOP 100 IMPROVEMENTS ====================
+    function renderImprovements(container) {
+      container.innerHTML = `
+        <div class="card">
+          <div class="card-title"><span>Топ-100 улучшений Журнала МЭШ</span><span class="badge">100 / 100</span></div>
+          <div class="improvements-list">${TOP_100_IMPROVEMENTS.map((t, i) => `<div class="imp-item"><strong>${i + 1}.</strong> ${escapeHtml(t)}</div>`).join("")}</div>
+        </div>
+      `;
+    }
+
+    // ==================== MODAL ====================
+    function openModal(title, html) {
+      hideGradeTooltip();
+      document.getElementById("modalTitle").textContent = title;
+      document.getElementById("modalBody").innerHTML = html;
+      document.getElementById("modalBackdrop").classList.remove("hidden");
+    }
+
+    function closeModal() {
+      document.getElementById("modalBackdrop").classList.add("hidden");
+      document.getElementById("modalBody").innerHTML = "";
+    }
+
+    function handleBackdropClick(e) {
+      if (e.target === document.getElementById("modalBackdrop")) closeModal();
+    }
+
+    document.addEventListener("keydown", e => { if (e.key === "Escape") closeModal(); });
+    window.addEventListener("resize", () => { if (currentUser && activeRoute === "journal") renderCurrentRoute(); });
+
+    loadInitialState();
+  </script>
+</body>
+</html>
