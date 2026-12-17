@@ -1,0 +1,13 @@
+{
+  "name": "mesh-journal-diary-server",
+  "version": "2.0.0",
+  "description": "МЭШ — Электронный журнал и дневник (сервер и клиент)",
+  "main": "index.js",
+  "scripts": {
+    "start": "node index.js",
+    "dev": "node index.js"
+  },
+  "dependencies": {
+    "express": "^4.19.2"
+  }
+}
